@@ -41,7 +41,7 @@
         .flex-row-center { display: flex; flex-direction: row; align-items: center; justify-content: center; }
         
         body {
-            margin: 0; padding: 20px 15px; min-height: 100vh; background-color: var(--bg-lightpurple);
+            margin: 0; padding: 20px 15px; min-height: calc(var(--u) * 100); background-color: var(--bg-lightpurple);
             background-image:
                 linear-gradient(45deg, var(--main-purple) 25%, transparent 25%, transparent 75%, var(--main-purple) 75%, var(--main-purple)),
                 linear-gradient(45deg, var(--main-purple) 25%, transparent 25%, transparent 75%, var(--main-purple) 75%, var(--main-purple));
@@ -57,7 +57,7 @@
         
         #main-container {
             width: 100%; max-width: 500px; min-height: 540px; text-align: center;
-            max-height: calc(100vh - 40px);
+            max-height: calc(calc(var(--u) * 100) - 40px);
             background: linear-gradient(135deg, var(--main-pink), var(--main-yellow), var(--main-green), var(--main-blue), var(--main-purple), var(--main-pink));
             border: 2px solid var(--border-purple); border-radius: 40px; padding: 16px;
             box-shadow: 0 12px var(--border-purple) var(--container-shadow-mask);
@@ -321,31 +321,31 @@
            - 卡片 145px、选项区 252px/260px 等固定高度改为可伸缩的 flex/clamp
            - 普通内容一屏放下、不再滚动；只有特别长的内容才在卡片/选项区内部滚动（特例）
            ========================================================================== */
-        :root { --pad-v: clamp(8px, 2vh, 20px); --tile-gap: clamp(4px, 0.9vh, 6px); }
+        :root { --pad-v: clamp(8px, calc(var(--u) * 2), 20px); --tile-gap: clamp(4px, calc(var(--u) * 0.9), 6px); }
         html, body { height: 100%; }
         body { height: 100vh; height: 100dvh; height: 100svh; height: var(--app-h, 100svh); /* iOS Chrome 的 svh 会把工具栏区域也算进去导致面板超高出滚动条，改用 JS 实测的 visualViewport 高度 */ min-height: 0; padding: var(--pad-v) 15px; padding-bottom: max(var(--pad-v), env(safe-area-inset-bottom, 0px)); overflow: hidden; } /* [手机可见高度 2026-12-10] 最后用 svh：按浏览器上下工具栏全展开时真正能看见的高度算面板，面板永远不会被工具栏挡住 */
-        #main-container { height: 100%; max-height: 720px; min-height: 0; padding: clamp(8px, 1.8vh, 16px); }
+        #main-container { height: 100%; max-height: 720px; min-height: 0; padding: clamp(8px, calc(var(--u) * 1.8), 16px); }
         #main-container.setup-scaled { zoom: 1; transform: none !important; margin-bottom: 0 !important; }
-        #main-container.setup-scaled .num-key { width: clamp(34px, 7.6vh, 54px); height: clamp(34px, 7.6vh, 54px); }
-        .inner-wrap { min-height: 0; height: 100%; padding: clamp(12px, 2.6vh, 25px) clamp(10px, 2vw, 15px); }
-        h3, #result-area h2 { font-size: clamp(19px, 3.4vh, 24px); margin-bottom: clamp(8px, 2vh, 20px); }
-        .btn-base { padding: clamp(8px, 1.6vh, 12px) 16px; font-size: clamp(14px, 2.1vh, 16px); }
-        .setup-box { padding: clamp(12px, 2.6vh, 25px) 20px; }
-        .unified-btn-container { gap: clamp(8px, 1.6vh, 12px); margin-top: clamp(8px, 1.8vh, 15px); }
-        .divider-box { margin-top: clamp(8px, 1.8vh, 15px); padding-top: clamp(8px, 1.8vh, 15px); }
-        #numFileInput { font-size: clamp(15px, 2.4vh, 18px); padding: clamp(8px, 1.6vh, 12px); }
-        .numpad-wrap { margin-top: clamp(8px, 1.8vh, 15px); margin-bottom: clamp(8px, 1.8vh, 15px); gap: clamp(4px, 0.9vh, 6px); }
-        .numpad-row { gap: clamp(4px, 0.9vh, 6px); }
-        .num-key { width: clamp(38px, 8.5vh, 60px); height: clamp(38px, 8.5vh, 60px); font-size: clamp(17px, 3vh, 22px); }
+        #main-container.setup-scaled .num-key { width: clamp(34px, calc(var(--u) * 7.6), 54px); height: clamp(34px, calc(var(--u) * 7.6), 54px); }
+        .inner-wrap { min-height: 0; height: 100%; padding: clamp(12px, calc(var(--u) * 2.6), 25px) clamp(10px, 2vw, 15px); }
+        h3, #result-area h2 { font-size: clamp(19px, calc(var(--u) * 3.4), 24px); margin-bottom: clamp(8px, calc(var(--u) * 2), 20px); }
+        .btn-base { padding: clamp(8px, calc(var(--u) * 1.6), 12px) 16px; font-size: clamp(14px, calc(var(--u) * 2.1), 16px); }
+        .setup-box { padding: clamp(12px, calc(var(--u) * 2.6), 25px) 20px; }
+        .unified-btn-container { gap: clamp(8px, calc(var(--u) * 1.6), 12px); margin-top: clamp(8px, calc(var(--u) * 1.8), 15px); }
+        .divider-box { margin-top: clamp(8px, calc(var(--u) * 1.8), 15px); padding-top: clamp(8px, calc(var(--u) * 1.8), 15px); }
+        #numFileInput { font-size: clamp(15px, calc(var(--u) * 2.4), 18px); padding: clamp(8px, calc(var(--u) * 1.6), 12px); }
+        .numpad-wrap { margin-top: clamp(8px, calc(var(--u) * 1.8), 15px); margin-bottom: clamp(8px, calc(var(--u) * 1.8), 15px); gap: clamp(4px, calc(var(--u) * 0.9), 6px); }
+        .numpad-row { gap: clamp(4px, calc(var(--u) * 0.9), 6px); }
+        .num-key { width: clamp(38px, calc(var(--u) * 8.5), 60px); height: clamp(38px, calc(var(--u) * 8.5), 60px); font-size: clamp(17px, calc(var(--u) * 3), 22px); }
         #setup-area, #mode-area, #sentence-area, #setsuzoku-area, #shiyi-area { min-height: 0; }
         .setsuzoku-content-wrap, .shiyi-content-wrap { min-height: 0; }
-        .card, .card.study-mode-card { height: clamp(84px, 21vh, 145px) !important; margin: clamp(6px, 1.4vh, 10px) 0; padding: clamp(10px, 2vh, 15px); }
-        .shiyi-content-wrap .card.study-mode-card { height: clamp(72px, 17vh, 120px) !important; }
-        .jp-title-text { font-size: clamp(1.15em, 3.2vh, 1.5em); }
-        .spelling-box { padding: clamp(8px, 1.6vh, 12px) 15px; margin-bottom: clamp(8px, 2vh, 16px); }
-        input[type="text"].readonly-clickable-input { padding: clamp(8px, 1.6vh, 12px); font-size: clamp(1em, 2.4vh, 1.2em); }
+        .card, .card.study-mode-card { height: clamp(84px, calc(var(--u) * 21), 145px) !important; margin: clamp(6px, calc(var(--u) * 1.4), 10px) 0; padding: clamp(10px, calc(var(--u) * 2), 15px); }
+        .shiyi-content-wrap .card.study-mode-card { height: clamp(72px, calc(var(--u) * 17), 120px) !important; }
+        .jp-title-text { font-size: clamp(1.15em, calc(var(--u) * 3.2), 1.5em); }
+        .spelling-box { padding: clamp(8px, calc(var(--u) * 1.6), 12px) 15px; margin-bottom: clamp(8px, calc(var(--u) * 2), 16px); }
+        input[type="text"].readonly-clickable-input { padding: clamp(8px, calc(var(--u) * 1.6), 12px); font-size: clamp(1em, calc(var(--u) * 2.4), 1.2em); }
         .scramble-container { min-height: 0; }
-        .char-tile { width: clamp(30px, 6.8vh, 42px); height: clamp(30px, 6.8vh, 42px); padding: 4px; font-size: clamp(1em, 2.6vh, 1.2em); } /* [2026-12-10 最终版] 方块大小不锁：随窗口高度伸缩 */
+        .char-tile { width: clamp(30px, calc(var(--u) * 6.8), 42px); height: clamp(30px, calc(var(--u) * 6.8), 42px); padding: 4px; font-size: clamp(1em, calc(var(--u) * 2.6), 1.2em); } /* [2026-12-10 最终版] 方块大小不锁：随窗口高度伸缩 */
         @media (max-width: 480px) and (hover: none) and (pointer: coarse) { .char-tile { width: 36px; height: 36px; padding: 10px 4px; } } /* 手机(触摸)保留原版 36px */
         .scramble-container { gap: var(--tile-gap); } /* 间隔不锁死：用单一变量控制，横竖间隔永远相等 */
         /* [锁死补丁 2026-12-10] PC(有鼠标)：方块总数恒定 24、每行恒定 8 个；大小与间隔数值都不锁，间隔只要求横竖共用同一变量、永远相等 */
@@ -355,11 +355,11 @@
             #main-container { height: auto; max-height: calc(100svh - 28px); }
             .inner-wrap { height: auto; }
         }
-        .options-grid { height: auto; min-height: 0; max-height: none; flex: 1; margin-top: clamp(6px, 1.4vh, 10px); }
-        .shiyi-options-vertical { height: auto; min-height: 0; max-height: none; flex: 1; margin-top: clamp(6px, 1.4vh, 10px); margin-bottom: clamp(6px, 1.4vh, 16px); gap: clamp(6px, 1.2vh, 8px); }
-        .shiyi-options-vertical .opt-btn { height: clamp(36px, 7.5vh, 56px); min-height: clamp(36px, 7.5vh, 56px); max-height: 56px; width: 100%; padding: 4px 10px; }
-        .opt-btn { min-height: clamp(34px, 6vh, 42px); padding: clamp(6px, 1.4vh, 12px) 6px; font-size: clamp(14px, 2.1vh, 16px); }
-        .btn-back-menu, .btn-hint, .btn-peek-ans, .btn-back-menu-small { margin-top: clamp(6px, 1.4vh, 10px); }
+        .options-grid { height: auto; min-height: 0; max-height: none; flex: 1; margin-top: clamp(6px, calc(var(--u) * 1.4), 10px); }
+        .shiyi-options-vertical { height: auto; min-height: 0; max-height: none; flex: 1; margin-top: clamp(6px, calc(var(--u) * 1.4), 10px); margin-bottom: clamp(6px, calc(var(--u) * 1.4), 16px); gap: clamp(6px, calc(var(--u) * 1.2), 8px); }
+        .shiyi-options-vertical .opt-btn { height: clamp(36px, calc(var(--u) * 7.5), 56px); min-height: clamp(36px, calc(var(--u) * 7.5), 56px); max-height: 56px; width: 100%; padding: 4px 10px; }
+        .opt-btn { min-height: clamp(34px, calc(var(--u) * 6), 42px); padding: clamp(6px, calc(var(--u) * 1.4), 12px) 6px; font-size: clamp(14px, calc(var(--u) * 2.1), 16px); }
+        .btn-back-menu, .btn-hint, .btn-peek-ans, .btn-back-menu-small { margin-top: clamp(6px, calc(var(--u) * 1.4), 10px); }
         /* [布局分工 2026-12-10] PC 紧凑排布：整组居中、输入框与方块直接相邻、无填充空白 */
         #sentence-area .action-row-btns { margin-top: 4px; }
         /* 手机(触摸)竖屏拉长才需要三段式：输入框紧跟题目卡、空白填在输入框与方块之间、方块沉底贴按钮 */
@@ -386,7 +386,7 @@
     </style>
     <style>
         /* [间距统一 2026-12-10 用户要求·最终覆盖] 任何模式：内容块→灰色按钮的间距 == 按钮下方紫色条高度(--strip) */
-        :root { --strip: calc(clamp(8px, 1.8vh, 16px) + clamp(12px, 2.6vh, 25px)); --gap: calc(var(--strip) - 4px); } /* --gap = 标红间隔的统一高度：等于底部可见紫色（--strip 扣掉按钮阴影 4px），随窗口高度伸缩、处处等距 */
+        :root { --u: 1svh; --strip: calc(clamp(8px, calc(var(--u) * 1.8), 16px) + clamp(12px, calc(var(--u) * 2.6), 25px)); --gap: calc(var(--strip) - 4px); } /* --gap = 标红间隔的统一高度：等于底部可见紫色（--strip 扣掉按钮阴影 4px），随窗口高度伸缩、处处等距 */
         #sentence-area .purple-progress-hint { margin-bottom: 0; }
         #sentence-area .card { margin-top: var(--gap); margin-bottom: 0; }
         #sentence-area .spelling-box { margin-top: var(--gap); margin-bottom: 0; }
@@ -414,7 +414,7 @@
         /* [首页修正 2026-12-10 用户要求与单词页同步] 去掉本地上传区上方那条虚线分割线（外框虚线保留）；上方爱心提示改为爱心紧贴文字、整体居中，换行时爱心跟在第一行文字前 */
         .divider-box { border-top: none; }
         #setup-area .setup-box > .theme-hint-text { display: block; text-align: center; }
-        body.in-game-mode .inner-wrap { padding-top: calc(clamp(12px, 2.6vh, 25px) - 3px); }
+        body.in-game-mode .inner-wrap { padding-top: calc(clamp(12px, calc(var(--u) * 2.6), 25px) - 3px); }
         /* 矮窗口(≤560px高)：面板上下内边距同步收小，--strip 跟着一起变小，各间隔仍全部相等，避免矮屏下内容高出几像素要滚动 */
         @media (max-height: 560px) and (hover: hover) and (pointer: fine) {
             :root { --strip: 15px; }
@@ -440,9 +440,9 @@
         .setup-box { padding: calc(var(--gap) + 1px) var(--gap) var(--strip); }
         .setup-box > .theme-hint-text { margin: 0 0 calc(var(--gap) / 2 - 2px); }
         .num-input-box { margin-bottom: calc(var(--gap) / 2); }
-        #numFileInput { width: 100%; max-width: none; height: calc(clamp(8px, 1.6vh, 12px) * 2 + 24px); padding: 0 16px; box-sizing: border-box; }
+        #numFileInput { width: 100%; max-width: none; height: calc(clamp(8px, calc(var(--u) * 1.6), 12px) * 2 + 24px); padding: 0 16px; box-sizing: border-box; }
         .numpad-wrap { margin-top: 0; margin-bottom: calc(var(--gap) / 2); }
-        #main-container.setup-scaled .num-key { width: clamp(30px, 6.1vh, 50px); height: clamp(30px, 6.1vh, 50px); } /* 文法首页多一段格式说明，数字键比 tango 再小一点保证不滚动 */
+        #main-container.setup-scaled .num-key { width: clamp(30px, calc(var(--u) * 6.1), 50px); height: clamp(30px, calc(var(--u) * 6.1), 50px); } /* 文法首页多一段格式说明，数字键比 tango 再小一点保证不滚动 */
         .divider-box { margin-top: calc(var(--gap) + 4px); padding-top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--gap) / 2 - 2px); }
         .divider-box .theme-hint-text { margin: 0; }
         .local-import-btn { margin: 0; }
@@ -1181,7 +1181,7 @@
 <script>
     /* [iOS Chrome 高度修正] 用 visualViewport 实测可见高度写入 --app-h，工具栏展开/收起时同步更新 */
     (function(){ function setH(){ var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-      document.documentElement.style.setProperty('--app-h', h + 'px'); }
+      document.documentElement.style.setProperty('--app-h', h + 'px'); document.documentElement.style.setProperty('--u', (h/100) + 'px'); }
       setH(); window.addEventListener('resize', setH); window.addEventListener('orientationchange', setH);
       if (window.visualViewport) window.visualViewport.addEventListener('resize', setH); })();
     </script>

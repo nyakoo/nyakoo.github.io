@@ -54,7 +54,7 @@
         
         /* [页面主体] body 框架与动态切换背景 (位置：全屏外层) */
         body {
-            margin: 0; padding: 20px 15px; min-height: 100vh; background-color: var(--bg-lightpurple);
+            margin: 0; padding: 20px 15px; min-height: calc(var(--u) * 100); background-color: var(--bg-lightpurple);
             background-image:
                 linear-gradient(45deg, var(--main-purple) 25%, transparent 25%, transparent 75%, var(--main-purple) 75%, var(--main-purple)),
                 linear-gradient(45deg, var(--main-purple) 25%, transparent 25%, transparent 75%, var(--main-purple) 75%, var(--main-purple));
@@ -73,7 +73,7 @@
         /* [主卡片外壳容器] #word-game-container */
         #word-game-container {
             width: 100%; max-width: 500px; min-height: 540px; text-align: center;
-            max-height: calc(100vh - 40px);
+            max-height: calc(calc(var(--u) * 100) - 40px);
             background: linear-gradient(135deg, var(--main-pink), var(--main-yellow), var(--main-green), var(--main-blue), var(--main-purple), var(--main-pink));
             border: 2px solid var(--border-purple); border-radius: 40px; padding: 16px;
             box-shadow: 0 12px var(--border-purple) var(--container-shadow-mask);
@@ -188,7 +188,7 @@
         .action-btn-gray { 
             background: var(--btn-gray); 
             width: 100%; 
-            /* 字号与彩色按钮统一：继承 .btn-base 的 clamp(14px, 2.1vh, 16px)，不再写死 14px */ 
+            /* 字号与彩色按钮统一：继承 .btn-base 的 clamp(14px, calc(var(--u) * 2.1), 16px)，不再写死 14px */ 
             display: flex; flex-direction: row; align-items: center; justify-content: center;
         }
         
@@ -320,30 +320,30 @@
            - 按键、卡片、字块、间距改用 clamp() 随窗口高度伸缩
            - 普通内容一屏放下、不再滚动；只有特别长的内容才由 .inner-wrap 内部滚动（特例）
            ========================================================================== */
-        :root { --pad-v: clamp(8px, 2vh, 20px); --tile-gap: clamp(4px, 0.9vh, 6px); }
+        :root { --pad-v: clamp(8px, calc(var(--u) * 2), 20px); --tile-gap: clamp(4px, calc(var(--u) * 0.9), 6px); }
         html, body { height: 100%; }
         body { height: 100vh; height: 100dvh; height: 100svh; height: var(--app-h, 100svh); /* iOS Chrome 的 svh 会把工具栏区域也算进去导致面板超高出滚动条，改用 JS 实测的 visualViewport 高度 */ min-height: 0; padding: var(--pad-v) 15px; padding-bottom: max(var(--pad-v), env(safe-area-inset-bottom, 0px)); overflow: hidden; } /* [手机可见高度 2026-12-10] 最后用 svh：按浏览器上下工具栏全展开时真正能看见的高度算面板，面板永远不会被工具栏挡住 */
-        #word-game-container { height: 100%; max-height: 720px; min-height: 0; padding: clamp(8px, 1.8vh, 16px); }
+        #word-game-container { height: 100%; max-height: 720px; min-height: 0; padding: clamp(8px, calc(var(--u) * 1.8), 16px); }
         #word-game-container.setup-scaled { zoom: 1; }
-        #word-game-container.setup-scaled .num-key { width: clamp(34px, 7.6vh, 54px); height: clamp(34px, 7.6vh, 54px); }
-        .inner-wrap { min-height: 0; height: 100%; padding: clamp(12px, 2.6vh, 25px) clamp(10px, 2vw, 15px); overflow-y: auto; }
-        h3, #result-area h2 { font-size: clamp(19px, 3.4vh, 24px); }
-        .btn-base { padding: clamp(8px, 1.6vh, 12px) 16px; font-size: clamp(14px, 2.1vh, 16px); }
-        .setup-box { padding: clamp(12px, 2.6vh, 25px) 20px; gap: clamp(8px, 1.8vh, 15px); }
-        .setup-local-divider { padding-top: clamp(8px, 1.8vh, 15px); }
-        #setup-area, #mode-area { gap: clamp(10px, 2.4vh, 20px); }
-        #study-area, #challenge-area, #match-area { gap: clamp(8px, 1.8vh, 15px); }
-        .unified-btn-container { gap: clamp(8px, 1.6vh, 12px); }
-        .action-container-gap, .action-challenge-container { gap: clamp(6px, 1.4vh, 10px); }
-        input[type="text"] { padding: clamp(8px, 1.6vh, 12px); font-size: clamp(1em, 2.4vh, 1.2em); }
-        #numFileInput { font-size: clamp(15px, 2.4vh, 18px); }
-        .numpad-wrap, .numpad-row { gap: clamp(4px, 0.9vh, 6px); }
-        .num-key { width: clamp(38px, 8.5vh, 60px); height: clamp(38px, 8.5vh, 60px); font-size: clamp(17px, 3vh, 22px); }
-        .card { padding: clamp(10px, 2.4vh, 20px); }
-        .card h2, #display-word { font-size: clamp(24px, 5.2vh, 35px); }
-        .spelling-box { padding: clamp(10px, 2vh, 16px) 15px; }
+        #word-game-container.setup-scaled .num-key { width: clamp(34px, calc(var(--u) * 7.6), 54px); height: clamp(34px, calc(var(--u) * 7.6), 54px); }
+        .inner-wrap { min-height: 0; height: 100%; padding: clamp(12px, calc(var(--u) * 2.6), 25px) clamp(10px, 2vw, 15px); overflow-y: auto; }
+        h3, #result-area h2 { font-size: clamp(19px, calc(var(--u) * 3.4), 24px); }
+        .btn-base { padding: clamp(8px, calc(var(--u) * 1.6), 12px) 16px; font-size: clamp(14px, calc(var(--u) * 2.1), 16px); }
+        .setup-box { padding: clamp(12px, calc(var(--u) * 2.6), 25px) 20px; gap: clamp(8px, calc(var(--u) * 1.8), 15px); }
+        .setup-local-divider { padding-top: clamp(8px, calc(var(--u) * 1.8), 15px); }
+        #setup-area, #mode-area { gap: clamp(10px, calc(var(--u) * 2.4), 20px); }
+        #study-area, #challenge-area, #match-area { gap: clamp(8px, calc(var(--u) * 1.8), 15px); }
+        .unified-btn-container { gap: clamp(8px, calc(var(--u) * 1.6), 12px); }
+        .action-container-gap, .action-challenge-container { gap: clamp(6px, calc(var(--u) * 1.4), 10px); }
+        input[type="text"] { padding: clamp(8px, calc(var(--u) * 1.6), 12px); font-size: clamp(1em, calc(var(--u) * 2.4), 1.2em); }
+        #numFileInput { font-size: clamp(15px, calc(var(--u) * 2.4), 18px); }
+        .numpad-wrap, .numpad-row { gap: clamp(4px, calc(var(--u) * 0.9), 6px); }
+        .num-key { width: clamp(38px, calc(var(--u) * 8.5), 60px); height: clamp(38px, calc(var(--u) * 8.5), 60px); font-size: clamp(17px, calc(var(--u) * 3), 22px); }
+        .card { padding: clamp(10px, calc(var(--u) * 2.4), 20px); }
+        .card h2, #display-word { font-size: clamp(24px, calc(var(--u) * 5.2), 35px); }
+        .spelling-box { padding: clamp(10px, calc(var(--u) * 2), 16px) 15px; }
         .scramble-container { min-height: 0; }
-        .char-tile { width: clamp(30px, 6.8vh, 42px); height: clamp(30px, 6.8vh, 42px); line-height: calc(clamp(30px, 6.8vh, 42px) - 4px); font-size: clamp(1em, 2.6vh, 1.2em); } /* [2026-12-10 最终版] 方块大小不锁：随窗口高度伸缩 */
+        .char-tile { width: clamp(30px, calc(var(--u) * 6.8), 42px); height: clamp(30px, calc(var(--u) * 6.8), 42px); line-height: calc(clamp(30px, calc(var(--u) * 6.8), 42px) - 4px); font-size: clamp(1em, calc(var(--u) * 2.6), 1.2em); } /* [2026-12-10 最终版] 方块大小不锁：随窗口高度伸缩 */
         @media (max-width: 480px) and (hover: none) and (pointer: coarse) { .char-tile { width: 36px; height: 36px; line-height: 32px; font-size: 1.05em; } } /* 手机(触摸)保留原版 36px */
         .scramble-container { gap: var(--tile-gap); } /* 间隔不锁死：用单一变量控制，横竖间隔永远相等 */
         /* [锁死补丁 2026-12-10] PC(有鼠标)：方块总数恒定 24、每行恒定 8 个；大小与间隔数值都不锁，间隔只要求横竖共用同一变量、永远相等 */
@@ -353,10 +353,10 @@
             #word-game-container { height: auto; max-height: calc(100svh - 16px); } /* 反馈行下方留整 gap 后内容略增高，PC 面板上限放宽一点仍留边距 */
             .inner-wrap { height: auto; }
         }
-        .match-grid { gap: clamp(8px, 1.6vh, 12px); }
-        .match-card { min-height: clamp(50px, 11vh, 75px); padding: clamp(8px, 1.8vh, 15px) 10px; }
-        .feedback-text { height: clamp(16px, 2.6vh, 20px); }
-        #help-list { max-height: 32vh; }
+        .match-grid { gap: clamp(8px, calc(var(--u) * 1.6), 12px); }
+        .match-card { min-height: clamp(50px, calc(var(--u) * 11), 75px); padding: clamp(8px, calc(var(--u) * 1.8), 15px) 10px; }
+        .feedback-text { height: clamp(16px, calc(var(--u) * 2.6), 20px); }
+        #help-list { max-height: calc(var(--u) * 32); }
         /* [布局分工 2026-12-10] PC 面板贴合内容高度(见 PC 规则)，任何模式都不留空隔；填充空隔只属于手机端 */
         #challenge-area .action-challenge-container { margin-top: 0; }
         /* 手机(触摸)竖屏拉长才需要三段式：输入框紧跟题目、空白填在输入框与方块之间、方块沉底贴按钮 */
@@ -392,7 +392,7 @@
     </style>
     <style>
         /* [间距统一 2026-12-10 用户要求·最终覆盖] 任何模式：内容块→灰色按钮的间距 == 按钮下方紫色条高度(--strip) */
-        :root { --strip: calc(clamp(8px, 1.8vh, 16px) + clamp(12px, 2.6vh, 25px)); --gap: calc(var(--strip) - 4px); } /* --gap = 标红间隔的统一高度：等于底部可见紫色（--strip 扣掉按钮阴影 4px），随窗口高度伸缩、处处等距 */
+        :root { --u: 1svh; --strip: calc(clamp(8px, calc(var(--u) * 1.8), 16px) + clamp(12px, calc(var(--u) * 2.6), 25px)); --gap: calc(var(--strip) - 4px); } /* --gap = 标红间隔的统一高度：等于底部可见紫色（--strip 扣掉按钮阴影 4px），随窗口高度伸缩、处处等距 */
         #study-area { gap: var(--gap); }
         #study-area .action-container-gap { margin-top: 0; }
         #challenge-area { gap: var(--gap); }
@@ -414,11 +414,11 @@
         #setup-area h3 { line-height: 1; }
         .setup-box { padding-top: calc(var(--gap) + 1px); padding-bottom: var(--strip); }
         /* 首页四处等距后内容略增高，数字键微缩一点保证不滚动 */
-        #word-game-container.setup-scaled .num-key { width: clamp(30px, 6.9vh, 50px); height: clamp(30px, 6.9vh, 50px); }
+        #word-game-container.setup-scaled .num-key { width: clamp(30px, calc(var(--u) * 6.9), 50px); height: clamp(30px, calc(var(--u) * 6.9), 50px); }
         /* [首页修正 2026-12-10 用户标注] 白色编号输入框改成与蓝色「加载在线文本」按钮同宽同高（只改大小）；
            虚线框左右内边距（按钮与虚线之间的紫色距离）也引用 --gap，与下方蓝色标记的 gap 等距 */
         .setup-box { padding-left: var(--gap); padding-right: var(--gap); }
-        #numFileInput { max-width: none; width: 100%; height: calc(clamp(8px, 1.6vh, 12px) * 2 + 24px); padding: 0 16px; }
+        #numFileInput { max-width: none; width: 100%; height: calc(clamp(8px, calc(var(--u) * 1.6), 12px) * 2 + 24px); padding: 0 16px; }
         #display-word { margin: -1px 0 -3px; } /* 大字墨迹在行框内偏上，下方自带约 3px 空，扣掉后上下紫色带与其它处等高 */
         /* [全界面等距 2026-12-10 用户深蓝标注四图] 训练/连线/菜单各处标记距离全部引用 --gap（纯紫色/白色可见距离，不含彩虹边框圈、不含按钮阴影）：
            面板顶→进度、面板左右→内容、最后按钮→面板底、卡片顶→大字、大字→读音、拼字框顶→提示、拼字框左右→输入框/方块、输入框/方块→拼字框底、菜单标题→第一个按钮、连线进度→提示 */
@@ -1091,7 +1091,7 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
 <script>
     /* [iOS Chrome 高度修正] 用 visualViewport 实测可见高度写入 --app-h，工具栏展开/收起时同步更新 */
     (function(){ function setH(){ var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-      document.documentElement.style.setProperty('--app-h', h + 'px'); }
+      document.documentElement.style.setProperty('--app-h', h + 'px'); document.documentElement.style.setProperty('--u', (h/100) + 'px'); }
       setH(); window.addEventListener('resize', setH); window.addEventListener('orientationchange', setH);
       if (window.visualViewport) window.visualViewport.addEventListener('resize', setH); })();
     </script>
