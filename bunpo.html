@@ -464,6 +464,8 @@
         #sentence-area .btn-back-menu { margin-top: calc(var(--gap) / 2 + 4px); }
         .setsuzoku-bottom-btns .btn-back-menu-small { margin-top: calc(var(--gap) / 2 + 4px); }
         #setsuzoku-area:has(#peek-answer-btn:not(.hidden)) .setsuzoku-bottom-btns { margin-top: calc(var(--gap) / 2 + 2px); }
+        /* [红标 2026-12-10] 接续测试查看答案→返回菜单 = 1/2 gap：导航行隐藏时返回菜单不再叠加行距 */
+        #setsuzoku-area:has(#peek-answer-btn:not(.hidden)):has(#setsuzoku-nav-row.hidden) .setsuzoku-bottom-btns .btn-back-menu-small { margin-top: 0; }
         @media (max-height: 560px) and (hover: hover) and (pointer: fine) {
             body.in-game-mode .inner-wrap { padding: 9px 11px 15px; }
             #main-container.setup-scaled .inner-wrap { padding-top: 12px; }

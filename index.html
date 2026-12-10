@@ -14,6 +14,22 @@
     <style>
         /* 这里是你原本的 CSS 样式... */
     </style>
+
+    <style>
+        /* [首页居中/去滚动 2026-12-10 用户要求] 与 tango/bunpo 同一把尺：按 JS 实测可见高度定高，
+           iOS 浏览器工具栏下内容垂直居中、不出现滚动条；尺寸随可见高度缩放 */
+        :root { --u: 1svh; }
+        html, body { height: 100%; }
+        body { height: 100vh; height: 100dvh; height: 100svh; height: var(--app-h, 100svh); min-height: 0;
+               padding: clamp(10px, calc(var(--u) * 2), 20px) 15px; overflow: hidden; }
+        #nav-container { max-height: 100%; padding: clamp(10px, calc(var(--u) * 1.8), 16px); }
+        .pixel-card-inner { padding: clamp(18px, calc(var(--u) * 3.4), 30px) 20px; max-height: 100%; overflow: hidden; }
+        h1 { font-size: clamp(21px, calc(var(--u) * 3.2), 26px); }
+        .subtitle { margin-bottom: clamp(18px, calc(var(--u) * 4), 35px); }
+        .menu-group { gap: clamp(12px, calc(var(--u) * 2), 18px); }
+        .nav-btn { padding: clamp(12px, calc(var(--u) * 1.9), 16px) 20px; font-size: clamp(16px, calc(var(--u) * 2.2), 18px); }
+        .footer-tips { margin-top: clamp(18px, calc(var(--u) * 4), 35px); }
+    </style>
 </head>
 
     <title>日语助手-首页</title>
@@ -211,5 +227,13 @@
 
 </div>
 
+<script>
+    /* [iOS 高度修正] 用 visualViewport 实测可见高度写入 --app-h/--u */
+    (function(){ function setH(){ var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+      document.documentElement.style.setProperty('--app-h', h + 'px');
+      document.documentElement.style.setProperty('--u', (h/100) + 'px'); }
+      setH(); window.addEventListener('resize', setH); window.addEventListener('orientationchange', setH);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', setH); })();
+    </script>
 </body>
 </html>
