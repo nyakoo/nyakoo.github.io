@@ -314,6 +314,162 @@
             .opt-btn { min-height: 40px; padding: 10px 4px; font-size: 15px; } 
             .shiyi-options-vertical .opt-btn { height: 56px; min-height: 56px; max-height: 56px; width: 100%; padding: 4px 10px; }
         }
+
+        /* ==========================================================================
+           [自适应补丁 2026-12-10] 按浏览器窗口高度自动缩放：
+           - 面板高度改为跟随窗口（去掉 540px/490px 的固定最小高度与 setup 的 zoom 0.8 硬缩放）
+           - 卡片 145px、选项区 252px/260px 等固定高度改为可伸缩的 flex/clamp
+           - 普通内容一屏放下、不再滚动；只有特别长的内容才在卡片/选项区内部滚动（特例）
+           ========================================================================== */
+        :root { --pad-v: clamp(8px, 2vh, 20px); --tile-gap: clamp(4px, 0.9vh, 6px); }
+        html, body { height: 100%; }
+        body { height: 100vh; height: 100dvh; height: 100svh; min-height: 0; padding: var(--pad-v) 15px; padding-bottom: max(var(--pad-v), env(safe-area-inset-bottom, 0px)); overflow: hidden; } /* [手机可见高度 2026-12-10] 最后用 svh：按浏览器上下工具栏全展开时真正能看见的高度算面板，面板永远不会被工具栏挡住 */
+        #main-container { height: 100%; max-height: 720px; min-height: 0; padding: clamp(8px, 1.8vh, 16px); }
+        #main-container.setup-scaled { zoom: 1; transform: none !important; margin-bottom: 0 !important; }
+        #main-container.setup-scaled .num-key { width: clamp(34px, 7.6vh, 54px); height: clamp(34px, 7.6vh, 54px); }
+        .inner-wrap { min-height: 0; height: 100%; padding: clamp(12px, 2.6vh, 25px) clamp(10px, 2vw, 15px); }
+        h3, #result-area h2 { font-size: clamp(19px, 3.4vh, 24px); margin-bottom: clamp(8px, 2vh, 20px); }
+        .btn-base { padding: clamp(8px, 1.6vh, 12px) 16px; font-size: clamp(14px, 2.1vh, 16px); }
+        .setup-box { padding: clamp(12px, 2.6vh, 25px) 20px; }
+        .unified-btn-container { gap: clamp(8px, 1.6vh, 12px); margin-top: clamp(8px, 1.8vh, 15px); }
+        .divider-box { margin-top: clamp(8px, 1.8vh, 15px); padding-top: clamp(8px, 1.8vh, 15px); }
+        #numFileInput { font-size: clamp(15px, 2.4vh, 18px); padding: clamp(8px, 1.6vh, 12px); }
+        .numpad-wrap { margin-top: clamp(8px, 1.8vh, 15px); margin-bottom: clamp(8px, 1.8vh, 15px); gap: clamp(4px, 0.9vh, 6px); }
+        .numpad-row { gap: clamp(4px, 0.9vh, 6px); }
+        .num-key { width: clamp(38px, 8.5vh, 60px); height: clamp(38px, 8.5vh, 60px); font-size: clamp(17px, 3vh, 22px); }
+        #setup-area, #mode-area, #sentence-area, #setsuzoku-area, #shiyi-area { min-height: 0; }
+        .setsuzoku-content-wrap, .shiyi-content-wrap { min-height: 0; }
+        .card, .card.study-mode-card { height: clamp(84px, 21vh, 145px) !important; margin: clamp(6px, 1.4vh, 10px) 0; padding: clamp(10px, 2vh, 15px); }
+        .shiyi-content-wrap .card.study-mode-card { height: clamp(72px, 17vh, 120px) !important; }
+        .jp-title-text { font-size: clamp(1.15em, 3.2vh, 1.5em); }
+        .spelling-box { padding: clamp(8px, 1.6vh, 12px) 15px; margin-bottom: clamp(8px, 2vh, 16px); }
+        input[type="text"].readonly-clickable-input { padding: clamp(8px, 1.6vh, 12px); font-size: clamp(1em, 2.4vh, 1.2em); }
+        .scramble-container { min-height: 0; }
+        .char-tile { width: clamp(30px, 6.8vh, 42px); height: clamp(30px, 6.8vh, 42px); padding: 4px; font-size: clamp(1em, 2.6vh, 1.2em); } /* [2026-12-10 最终版] 方块大小不锁：随窗口高度伸缩 */
+        @media (max-width: 480px) and (hover: none) and (pointer: coarse) { .char-tile { width: 36px; height: 36px; padding: 10px 4px; } } /* 手机(触摸)保留原版 36px */
+        .scramble-container { gap: var(--tile-gap); } /* 间隔不锁死：用单一变量控制，横竖间隔永远相等 */
+        /* [锁死补丁 2026-12-10] PC(有鼠标)：方块总数恒定 24、每行恒定 8 个；大小与间隔数值都不锁，间隔只要求横竖共用同一变量、永远相等 */
+        @media (hover: hover) and (pointer: fine) {
+            .scramble-container { grid-template-columns: repeat(8, auto) !important; gap: var(--tile-gap) !important; }
+            /* PC 面板贴合内容：高度只随内容，不撑满可视高度，任何模式都不产生空隔；上限仍是可视高度，超长内容才滚动 */
+            #main-container { height: auto; max-height: calc(100svh - 28px); }
+            .inner-wrap { height: auto; }
+        }
+        .options-grid { height: auto; min-height: 0; max-height: none; flex: 1; margin-top: clamp(6px, 1.4vh, 10px); }
+        .shiyi-options-vertical { height: auto; min-height: 0; max-height: none; flex: 1; margin-top: clamp(6px, 1.4vh, 10px); margin-bottom: clamp(6px, 1.4vh, 16px); gap: clamp(6px, 1.2vh, 8px); }
+        .shiyi-options-vertical .opt-btn { height: clamp(36px, 7.5vh, 56px); min-height: clamp(36px, 7.5vh, 56px); max-height: 56px; width: 100%; padding: 4px 10px; }
+        .opt-btn { min-height: clamp(34px, 6vh, 42px); padding: clamp(6px, 1.4vh, 12px) 6px; font-size: clamp(14px, 2.1vh, 16px); }
+        .btn-back-menu, .btn-hint, .btn-peek-ans, .btn-back-menu-small { margin-top: clamp(6px, 1.4vh, 10px); }
+        /* [布局分工 2026-12-10] PC 紧凑排布：整组居中、输入框与方块直接相邻、无填充空白 */
+        #sentence-area .action-row-btns { margin-top: 4px; }
+        /* 手机(触摸)竖屏拉长才需要三段式：输入框紧跟题目卡、空白填在输入框与方块之间、方块沉底贴按钮 */
+        @media (hover: none) and (pointer: coarse) {
+            #sentence-area { justify-content: flex-start; }
+            #sentence-area .spelling-box { flex: 1; margin-bottom: 4px; }
+            #sentence-scramble-zone { margin-top: auto; }
+        }
+        @media (max-height: 560px) and (min-width: 481px) {
+            #main-container { border-radius: 26px; }
+            .inner-wrap { border-radius: 20px; }
+            .num-key { width: 34px; height: 34px; font-size: 15px; }
+            #numFileInput, input[type="text"].readonly-clickable-input { padding: 6px; }
+            .setup-box { padding: 10px 14px; }
+            .txt-spec-hint { font-size: 0.72em; line-height: 1.25; }
+            .btn-base { padding: 6px 12px; }
+            .card, .card.study-mode-card { padding: 8px; }
+            .jp-title-text { font-size: 1.05em; }
+            .numpad-wrap { margin-top: 6px; margin-bottom: 6px; }
+            .divider-box { margin-top: 6px; padding-top: 6px; }
+            .theme-hint-text { margin-bottom: 6px; }
+            .spelling-box { margin-bottom: 8px; }
+        }
+    </style>
+    <style>
+        /* [间距统一 2026-12-10 用户要求·最终覆盖] 任何模式：内容块→灰色按钮的间距 == 按钮下方紫色条高度(--strip) */
+        :root { --strip: calc(clamp(8px, 1.8vh, 16px) + clamp(12px, 2.6vh, 25px)); --gap: calc(var(--strip) - 4px); } /* --gap = 标红间隔的统一高度：等于底部可见紫色（--strip 扣掉按钮阴影 4px），随窗口高度伸缩、处处等距 */
+        #sentence-area .purple-progress-hint { margin-bottom: 0; }
+        #sentence-area .card { margin-top: var(--gap); margin-bottom: 0; }
+        #sentence-area .spelling-box { margin-top: var(--gap); margin-bottom: 0; }
+        #sentence-area #sentence-nav-row { margin-top: var(--gap); }
+        .setsuzoku-content-wrap .purple-progress-hint { margin-bottom: 0; }
+        .setsuzoku-content-wrap .card { margin-top: var(--gap); margin-bottom: 0; }
+        .setsuzoku-content-wrap .options-grid { margin-top: var(--gap); }
+        .setsuzoku-content-wrap .btn-peek-ans { margin-top: var(--gap); }
+        .shiyi-content-wrap .purple-progress-hint { margin-bottom: 0; }
+        .shiyi-content-wrap .card { margin-top: var(--gap); margin-bottom: 0; }
+        .shiyi-content-wrap .shiyi-options-vertical { margin-top: var(--gap); }
+        #sentence-area:has(#sentence-nav-row.hidden) #sentence-hint-btn { margin-top: var(--gap); }
+        .setsuzoku-bottom-btns { margin-top: var(--gap); }
+        .shiyi-bottom-btns { margin-top: var(--gap); }
+        /* [全间隔统一 2026-12-10 用户标注] 只统一用户标红的间隔：选项区下多余边距去掉、底部按钮组第一行上方的多余边距去掉。灰色按钮行与行之间（上一条/下一条→返回菜单）的间隔用户没标、明确不要变，保持原样 */
+        .setsuzoku-content-wrap .options-grid { margin-bottom: 0; }
+        .shiyi-content-wrap .shiyi-options-vertical { margin-bottom: 0; }
+        .setsuzoku-bottom-btns .action-row-btns { margin-top: 0; }
+        .shiyi-bottom-btns .btn-back-menu-small { margin-top: 0; }
+        /* 内容包裏层自带 padding-bottom:2px，底部按钮组的上边距扣掉这 2px，保证眼睛看到的内容→按钮间隔正好等于 --strip */
+        .setsuzoku-bottom-btns, .shiyi-bottom-btns { margin-top: calc(var(--gap) - 2px); }
+        /* [视觉等高 2026-12-10 用户真机标注] 以最下方空隔为准且不含按钮阴影(4px)：眼睛看到的紫色带高 = --strip - 4px。
+           上面各间隔已按这个值设；进度文字行高收紧到 1；面板顶部内边距再扣 3px 抵掉进度文字上方行距 */
+        .purple-progress-hint { line-height: 1; }
+        /* [首页修正 2026-12-10 用户要求与单词页同步] 去掉本地上传区上方那条虚线分割线（外框虚线保留）；上方爱心提示改为爱心紧贴文字、整体居中，换行时爱心跟在第一行文字前 */
+        .divider-box { border-top: none; }
+        #setup-area .setup-box > .theme-hint-text { display: block; text-align: center; }
+        body.in-game-mode .inner-wrap { padding-top: calc(clamp(12px, 2.6vh, 25px) - 3px); }
+        /* 矮窗口(≤560px高)：面板上下内边距同步收小，--strip 跟着一起变小，各间隔仍全部相等，避免矮屏下内容高出几像素要滚动 */
+        @media (max-height: 560px) and (hover: hover) and (pointer: fine) {
+            :root { --strip: 15px; }
+            #main-container { padding: 6px; }
+            .inner-wrap { padding: 9px clamp(10px, 2vw, 15px); }
+            body.in-game-mode .inner-wrap { padding-top: 6px; }
+        }
+    </style>
+
+    <style>
+        /* [同步 tango 间距系统 2026-12-10 用户确认 tango 施工完成后同步] 蓝 = --gap，红 = 1/2 --gap，纯可见紫色/白色为准（不含彩虹边框与按钮阴影）：
+           首页蓝：面板顶→标题、标题→虚线框、虚线框顶→爱心提示、虚线框左右→输入框/按钮、加载按钮→格式说明、汇入按钮→虚线框底；
+           首页红：提示→输入框、输入框→数字键盘、数字键盘→加载按钮、格式说明→汇入按钮；编号输入框与加载按钮同宽同高。
+           菜单蓝：标题→第一个按钮、按钮左右→面板边；红：按钮行距。
+           训练蓝：面板顶→进度、面板左右→内容、进度→卡片、卡片→拼字框/选项区、内容→灰色按钮、最后按钮→面板底、方块→拼字框底；
+           训练红：卡片左右内距、拼字框左右内距、输入框→方块、选项卡片横竖间距、上一条↔下一条、灰色按钮行距。方块撑满拼字框内容宽。 */
+        @media (hover: hover) and (pointer: fine) { #main-container { max-height: calc(100svh - 16px); } }
+        body.in-game-mode .inner-wrap { padding: calc(var(--gap) - 2px) var(--gap) var(--strip); }
+        /* 首页 */
+        #setup-area { justify-content: flex-start; gap: calc(var(--gap) - 4px); }
+        #setup-area h3 { line-height: 1; margin-bottom: 0; }
+        #main-container.setup-scaled .inner-wrap { padding-top: calc(var(--gap) + 1px); }
+        .setup-box { padding: calc(var(--gap) + 1px) var(--gap) var(--strip); }
+        .setup-box > .theme-hint-text { margin: 0 0 calc(var(--gap) / 2 - 2px); }
+        .num-input-box { margin-bottom: calc(var(--gap) / 2); }
+        #numFileInput { width: 100%; max-width: none; height: calc(clamp(8px, 1.6vh, 12px) * 2 + 24px); padding: 0 16px; box-sizing: border-box; }
+        .numpad-wrap { margin-top: 0; margin-bottom: calc(var(--gap) / 2); }
+        #main-container.setup-scaled .num-key { width: clamp(30px, 6.1vh, 50px); height: clamp(30px, 6.1vh, 50px); } /* 文法首页多一段格式说明，数字键比 tango 再小一点保证不滚动 */
+        .divider-box { margin-top: calc(var(--gap) + 4px); padding-top: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--gap) / 2 - 2px); }
+        .divider-box .theme-hint-text { margin: 0; }
+        .local-import-btn { margin: 0; }
+        /* 菜单 */
+        #mode-area { justify-content: center; gap: calc(var(--gap) - 2px); padding-left: calc(var(--gap) - clamp(10px, 2vw, 15px)); padding-right: calc(var(--gap) - clamp(10px, 2vw, 15px)); }
+        #mode-area h3 { line-height: 1; margin-bottom: 0; }
+        #mode-area .unified-btn-container { margin-top: 0; gap: calc(var(--gap) / 2 + 4px); }
+        #mode-area .major-hub-btn { width: 100%; max-width: none; }
+        /* 训练通用 */
+        .card, .card.study-mode-card { padding-left: calc(var(--gap) / 2); padding-right: calc(var(--gap) / 2); }
+        #display-grammar, #shiyi-display-grammar { margin-bottom: calc(var(--gap) / 2 - 2px); }
+        .spelling-box { padding: var(--gap) calc(var(--gap) / 2) var(--gap); gap: calc(var(--gap) / 2); }
+        .scramble-container { width: 100%; grid-template-columns: repeat(6, 1fr) !important; }
+        .char-tile { width: auto; height: auto; aspect-ratio: 1; padding: 0; display: flex; align-items: center; justify-content: center; }
+        @media (hover: hover) and (pointer: fine) { .scramble-container { grid-template-columns: repeat(8, 1fr) !important; } }
+        .options-grid { gap: calc(var(--gap) / 2); padding-right: 0; }
+        .shiyi-options-vertical { gap: calc(var(--gap) / 2); }
+        .action-row-btns { gap: calc(var(--gap) / 2); }
+        #sentence-area .btn-back-menu { margin-top: calc(var(--gap) / 2 + 4px); }
+        .setsuzoku-bottom-btns .btn-back-menu-small { margin-top: calc(var(--gap) / 2 + 4px); }
+        #setsuzoku-area:has(#peek-answer-btn:not(.hidden)) .setsuzoku-bottom-btns { margin-top: calc(var(--gap) / 2 + 2px); }
+        @media (max-height: 560px) and (hover: hover) and (pointer: fine) {
+            body.in-game-mode .inner-wrap { padding: 9px 11px 15px; }
+            #main-container.setup-scaled .inner-wrap { padding-top: 12px; }
+            #mode-area { padding-left: 0; padding-right: 0; }
+            .scramble-container { width: min(100%, 340px); margin-left: auto; margin-right: auto; }
+        }
     </style>
 </head>
 <body>
@@ -652,7 +808,7 @@
 
     function generateScrambledTiles(correctAnswer) {
         let chars = correctAnswer.split('');
-        const targetTileCount = (window.innerWidth > 480) ? 24 : 18;
+        const targetTileCount = (window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth > 480) ? 24 : 18; // [锁死补丁] PC(有鼠标)恒定24个方块，不随窗口宽度/浏览器缩放变化；手机仍按宽度取18
         if (chars.length < targetTileCount) {
             let poolSource = (globalSentenceMaster.length > 0 ? globalSentenceMaster : sentenceGrammarList);
             let pool = poolSource.map(g => g.answer).join('').split('');

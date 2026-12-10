@@ -188,7 +188,7 @@
         .action-btn-gray { 
             background: var(--btn-gray); 
             width: 100%; 
-            font-size: 14px; 
+            /* 字号与彩色按钮统一：继承 .btn-base 的 clamp(14px, 2.1vh, 16px)，不再写死 14px */ 
             display: flex; flex-direction: row; align-items: center; justify-content: center;
         }
         
@@ -312,6 +312,160 @@
             .match-card { font-size: 0.95em; padding: 12px 4px; min-height: 70px; } 
             .num-key { width: 50px; height: 50px; font-size: 18px; }
 .scramble-container { grid-template-columns: repeat(6, auto) !important; }
+        }
+
+        /* ==========================================================================
+           [自适应补丁 2026-12-10] 按浏览器窗口高度自动缩放：
+           - 面板高度改为跟随窗口（去掉 540px/490px 的固定最小高度与 setup 的 zoom 0.8 硬缩放）
+           - 按键、卡片、字块、间距改用 clamp() 随窗口高度伸缩
+           - 普通内容一屏放下、不再滚动；只有特别长的内容才由 .inner-wrap 内部滚动（特例）
+           ========================================================================== */
+        :root { --pad-v: clamp(8px, 2vh, 20px); --tile-gap: clamp(4px, 0.9vh, 6px); }
+        html, body { height: 100%; }
+        body { height: 100vh; height: 100dvh; height: 100svh; min-height: 0; padding: var(--pad-v) 15px; padding-bottom: max(var(--pad-v), env(safe-area-inset-bottom, 0px)); overflow: hidden; } /* [手机可见高度 2026-12-10] 最后用 svh：按浏览器上下工具栏全展开时真正能看见的高度算面板，面板永远不会被工具栏挡住 */
+        #word-game-container { height: 100%; max-height: 720px; min-height: 0; padding: clamp(8px, 1.8vh, 16px); }
+        #word-game-container.setup-scaled { zoom: 1; }
+        #word-game-container.setup-scaled .num-key { width: clamp(34px, 7.6vh, 54px); height: clamp(34px, 7.6vh, 54px); }
+        .inner-wrap { min-height: 0; height: 100%; padding: clamp(12px, 2.6vh, 25px) clamp(10px, 2vw, 15px); overflow-y: auto; }
+        h3, #result-area h2 { font-size: clamp(19px, 3.4vh, 24px); }
+        .btn-base { padding: clamp(8px, 1.6vh, 12px) 16px; font-size: clamp(14px, 2.1vh, 16px); }
+        .setup-box { padding: clamp(12px, 2.6vh, 25px) 20px; gap: clamp(8px, 1.8vh, 15px); }
+        .setup-local-divider { padding-top: clamp(8px, 1.8vh, 15px); }
+        #setup-area, #mode-area { gap: clamp(10px, 2.4vh, 20px); }
+        #study-area, #challenge-area, #match-area { gap: clamp(8px, 1.8vh, 15px); }
+        .unified-btn-container { gap: clamp(8px, 1.6vh, 12px); }
+        .action-container-gap, .action-challenge-container { gap: clamp(6px, 1.4vh, 10px); }
+        input[type="text"] { padding: clamp(8px, 1.6vh, 12px); font-size: clamp(1em, 2.4vh, 1.2em); }
+        #numFileInput { font-size: clamp(15px, 2.4vh, 18px); }
+        .numpad-wrap, .numpad-row { gap: clamp(4px, 0.9vh, 6px); }
+        .num-key { width: clamp(38px, 8.5vh, 60px); height: clamp(38px, 8.5vh, 60px); font-size: clamp(17px, 3vh, 22px); }
+        .card { padding: clamp(10px, 2.4vh, 20px); }
+        .card h2, #display-word { font-size: clamp(24px, 5.2vh, 35px); }
+        .spelling-box { padding: clamp(10px, 2vh, 16px) 15px; }
+        .scramble-container { min-height: 0; }
+        .char-tile { width: clamp(30px, 6.8vh, 42px); height: clamp(30px, 6.8vh, 42px); line-height: calc(clamp(30px, 6.8vh, 42px) - 4px); font-size: clamp(1em, 2.6vh, 1.2em); } /* [2026-12-10 最终版] 方块大小不锁：随窗口高度伸缩 */
+        @media (max-width: 480px) and (hover: none) and (pointer: coarse) { .char-tile { width: 36px; height: 36px; line-height: 32px; font-size: 1.05em; } } /* 手机(触摸)保留原版 36px */
+        .scramble-container { gap: var(--tile-gap); } /* 间隔不锁死：用单一变量控制，横竖间隔永远相等 */
+        /* [锁死补丁 2026-12-10] PC(有鼠标)：方块总数恒定 24、每行恒定 8 个；大小与间隔数值都不锁，间隔只要求横竖共用同一变量、永远相等 */
+        @media (hover: hover) and (pointer: fine) {
+            .scramble-container { grid-template-columns: repeat(8, auto) !important; gap: var(--tile-gap) !important; }
+            /* PC 面板贴合内容：高度只随内容，不撑满可视高度，任何模式都不产生空隔；上限仍是可视高度，超长内容才滚动 */
+            #word-game-container { height: auto; max-height: calc(100svh - 16px); } /* 反馈行下方留整 gap 后内容略增高，PC 面板上限放宽一点仍留边距 */
+            .inner-wrap { height: auto; }
+        }
+        .match-grid { gap: clamp(8px, 1.6vh, 12px); }
+        .match-card { min-height: clamp(50px, 11vh, 75px); padding: clamp(8px, 1.8vh, 15px) 10px; }
+        .feedback-text { height: clamp(16px, 2.6vh, 20px); }
+        #help-list { max-height: 32vh; }
+        /* [布局分工 2026-12-10] PC 面板贴合内容高度(见 PC 规则)，任何模式都不留空隔；填充空隔只属于手机端 */
+        #challenge-area .action-challenge-container { margin-top: 0; }
+        /* 手机(触摸)竖屏拉长才需要三段式：输入框紧跟题目、空白填在输入框与方块之间、方块沉底贴按钮 */
+        /* [手机沉底补全 2026-12-10 用户真机反馈] 学习模式与连线消除模式的灰色按钮也要沉底；空隔按既定规则放在输入/卡片区域上方 */
+        @media (hover: none) and (pointer: coarse) {
+            #study-area, #match-area { flex: 1; height: 100%; }
+            #study-area .spelling-box { margin-top: auto; }
+            #match-area .match-grid { margin-top: auto; }
+        }
+        @media (hover: none) and (pointer: coarse) {
+            #challenge-area .spelling-box { flex: 1; margin-top: 0; }
+            #challenge-area .action-challenge-container { margin-top: 0; }
+            #scramble-test-zone { flex: 1; }
+            #hard-scramble-container { margin-top: auto; }
+        }
+        #challenge-area .spelling-box { margin-bottom: 2px; padding-bottom: 6px; padding-top: 8px; }
+        #challenge-feedback { margin-top: 0; }
+        #challenge-area { gap: 8px; }
+        @media (max-height: 560px) and (min-width: 481px) {
+            #word-game-container { border-radius: 26px; }
+            .inner-wrap { border-radius: 20px; }
+            .num-key { width: 34px; height: 34px; font-size: 15px; }
+            input[type="text"] { padding: 6px; }
+            .setup-box { padding: 10px 14px; gap: 6px; }
+            .btn-base { padding: 6px 12px; }
+            .card { padding: 8px; }
+            .spelling-box { padding: 8px 12px; }
+            #study-area, #challenge-area, #match-area { gap: 8px; }
+            .match-card { min-height: 44px; }
+            .scramble-container { margin-top: 2px; }
+            .spelling-box { gap: 4px; }
+        }
+    </style>
+    <style>
+        /* [间距统一 2026-12-10 用户要求·最终覆盖] 任何模式：内容块→灰色按钮的间距 == 按钮下方紫色条高度(--strip) */
+        :root { --strip: calc(clamp(8px, 1.8vh, 16px) + clamp(12px, 2.6vh, 25px)); --gap: calc(var(--strip) - 4px); } /* --gap = 标红间隔的统一高度：等于底部可见紫色（--strip 扣掉按钮阴影 4px），随窗口高度伸缩、处处等距 */
+        #study-area { gap: var(--gap); }
+        #study-area .action-container-gap { margin-top: 0; }
+        #challenge-area { gap: var(--gap); }
+        #challenge-area .action-challenge-container { margin-top: 0; }
+        #match-area { gap: var(--gap); }
+        #match-area > button { margin-top: 0; }
+        /* [全间隔统一 2026-12-10 用户标注] 只统一用户标红的间隔：顶条/进度→卡片/块间/内容→按钮/底条都等于 --strip；拼字框下多余的 2px 边距去掉。灰色按钮行与行之间的间隔用户没标、明确不要变，保持原样 */
+        #challenge-area .spelling-box { margin-bottom: 0; }
+        /* [视觉等高 2026-12-10 用户真机标注] 以最下方空隔为准且不含按钮阴影(4px)：眼睛看到的紫色带高 = --strip - 4px。
+           上面各间隔已按这个值设；文字行高收紧到 1，减少字上下自带的行距把紫色带撑高；面板顶部内边距再扣 3px 抵掉进度文字上方行距 */
+        .progress-text, #display-word, .theme-hint-text, .feedback-text { line-height: 1; }
+        /* [首页修正 2026-12-10 用户标注] 去掉本地上传区上方那条虚线分割线（外框虚线保留）；首页上下两处爱心提示统一格式：爱心紧贴文字、整体居中，上方长提示换行时爱心跟在第一行文字前，与下方一致 */
+        .setup-local-divider { border-top: none; }
+        #setup-area .theme-hint-text { display: block; text-align: center; }
+        /* [首页等距 2026-12-10 用户标注] 首页四处紫色带（面板顶→标题、标题→虚线框、虚线框顶→爱心提示、汇入按钮→虚线框底）也应用 --gap：
+           内容改为顶部对齐（不再垂直居中把多余空间摊到标题上方），标题行高收紧，各处按 --gap 设并扣掉文字墨迹行距/按钮阴影的补偿 */
+        #word-game-container.setup-scaled .inner-wrap { justify-content: flex-start; padding-top: calc(var(--gap) + 1px); }
+        #setup-area { justify-content: flex-start; gap: calc(var(--gap) - 4px); }
+        #setup-area h3 { line-height: 1; }
+        .setup-box { padding-top: calc(var(--gap) + 1px); padding-bottom: var(--strip); }
+        /* 首页四处等距后内容略增高，数字键微缩一点保证不滚动 */
+        #word-game-container.setup-scaled .num-key { width: clamp(30px, 6.9vh, 50px); height: clamp(30px, 6.9vh, 50px); }
+        /* [首页修正 2026-12-10 用户标注] 白色编号输入框改成与蓝色「加载在线文本」按钮同宽同高（只改大小）；
+           虚线框左右内边距（按钮与虚线之间的紫色距离）也引用 --gap，与下方蓝色标记的 gap 等距 */
+        .setup-box { padding-left: var(--gap); padding-right: var(--gap); }
+        #numFileInput { max-width: none; width: 100%; height: calc(clamp(8px, 1.6vh, 12px) * 2 + 24px); padding: 0 16px; }
+        #display-word { margin: -1px 0 -3px; } /* 大字墨迹在行框内偏上，下方自带约 3px 空，扣掉后上下紫色带与其它处等高 */
+        /* [全界面等距 2026-12-10 用户深蓝标注四图] 训练/连线/菜单各处标记距离全部引用 --gap（纯紫色/白色可见距离，不含彩虹边框圈、不含按钮阴影）：
+           面板顶→进度、面板左右→内容、最后按钮→面板底、卡片顶→大字、大字→读音、拼字框顶→提示、拼字框左右→输入框/方块、输入框/方块→拼字框底、菜单标题→第一个按钮、连线进度→提示 */
+        body.in-game-mode .inner-wrap { padding: calc(var(--gap) - 2px) var(--gap) var(--strip); }
+        .card { padding-top: calc(var(--gap) + 1px); }
+        .card h2 { line-height: 1; margin-bottom: calc(var(--gap) - 5px); }
+        .card .info-kana { margin-top: 0 !important; }
+        .spelling-box { padding: calc(var(--gap) - 2px) var(--gap) 0; }
+        #challenge-area .spelling-box { padding-top: calc(var(--gap) - 2px); padding-bottom: 0; }
+        .spelling-box .feedback-text { height: calc(var(--gap) - 8px); }
+        #mode-area { gap: calc(var(--gap) - 2px); }
+        #mode-area h3 { line-height: 1; }
+        #match-area .theme-hint-text { margin-top: -4px; }
+        /* 方块左右到拼字框边的距离也要等于 --gap：方块区撑满拼字框内容宽，方块大小随之自适应（横竖间隔仍共用 --tile-gap、永远相等） */
+        .scramble-container { width: 100%; grid-template-columns: repeat(6, 1fr) !important; }
+        .char-tile { width: auto; height: auto; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; line-height: 1; }
+        @media (hover: hover) and (pointer: fine) { .scramble-container { grid-template-columns: repeat(8, 1fr) !important; } }
+        /* [半距 2026-12-10 用户标注] 标记处应用 1/2 --gap：卡片左右/底部内距、拼字框左右内距（输入框/方块到框边）、提示→输入框、上一张↔下一张横距、灰色按钮行与行竖距（可见紫色不含阴影 = 半距，故行距再加阴影 4px） */
+        .card { padding-left: calc(var(--gap) / 2); padding-right: calc(var(--gap) / 2); padding-bottom: calc(var(--gap) / 2 - 2px); }
+        .spelling-box { padding-left: calc(var(--gap) / 2); padding-right: calc(var(--gap) / 2); gap: calc(var(--gap) / 2 - 2px); }
+        #scramble-test-zone, #typing-test-zone { gap: calc(var(--gap) / 2 - 2px) !important; }
+        /* [反馈小提示 2026-12-10 用户标注] 所有文字小提示（回答正确/错误等反馈行）：上方距离（红）= 1/2 gap，下方距离（蓝）= gap。
+           拼字框内上方由 flex 间距(1/2 gap)保证，下方靠反馈行自身高度留出整 gap；连线模式反馈行上方同样收成 1/2 gap，下方到按钮本就是 gap */
+        .spelling-box .feedback-text { height: calc(var(--gap) + 1em + 2px); }
+        #match-feedback { margin-top: calc(var(--gap) / -2); }
+        .study-turn-row { gap: calc(var(--gap) / 2); }
+        .action-container-gap, .action-challenge-container { gap: calc(var(--gap) / 2 + 4px); }
+        /* [蓝/红标注 2026-12-10 用户四图] 蓝色 = --gap，红色 = 1/2 --gap：
+           首页红：提示→输入框、输入框→数字键盘、数字键盘→加载按钮、手动上传提示→汇入按钮；蓝：加载按钮→手动上传提示（不含阴影）
+           菜单蓝：按钮左右到面板边；红：菜单按钮行距（不含阴影）。学习蓝：提示→输入框（反馈行并入输入框→拼字框底的整距带）。连线红：卡片横竖间距 */
+        .setup-box { gap: calc(var(--gap) / 2); }
+        .setup-box > div:first-child .theme-hint-text { margin-bottom: -2px; }
+        .setup-local-divider { padding-top: calc(var(--gap) / 2 + 4px); gap: calc(var(--gap) / 2 - 2px); }
+        #mode-area { padding-left: calc(var(--gap) - clamp(10px, 2vw, 15px)); padding-right: calc(var(--gap) - clamp(10px, 2vw, 15px)); }
+        #mode-area .major-hub-btn { width: 100%; max-width: none; }
+        #mode-area .unified-btn-container { gap: calc(var(--gap) / 2 + 4px); }
+        .match-grid { gap: calc(var(--gap) / 2); } /* 学习模式提示→输入框经用户红标确认也是 1/2 gap，与其它拼字框一致，不再单独放大 */
+        /* 矮窗口(≤560px高)：面板上下内边距同步收小，--strip 跟着一起变小，各间隔仍全部相等，避免矮屏下内容高出几像素要滚动 */
+        @media (max-height: 560px) and (hover: hover) and (pointer: fine) {
+            :root { --strip: 15px; }
+            #word-game-container { padding: 6px; }
+            .inner-wrap { padding: 9px clamp(10px, 2vw, 15px); }
+            body.in-game-mode .inner-wrap { padding: 9px 11px 15px; }
+            .scramble-container { width: min(100%, 340px); margin-left: auto; margin-right: auto; } /* 矮窗口方块别撑太高，避免滚动（此时方块左右距离略大于 --gap） */
+            #mode-area { padding-left: 0; padding-right: 0; }
+            #word-game-container.setup-scaled .inner-wrap { padding-top: 12px; }
+            #numFileInput { height: 36px; }
         }
     </style>
 </head>
@@ -771,7 +925,7 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
         grid.innerHTML = ''; input.value = '';
         
         let chars = answer.split('');
-        const maxT = window.innerWidth >= 550 ? 24 : 18;
+        const maxT = (window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth >= 550) ? 24 : 18; // [锁死补丁] PC(有鼠标)恒定24个方块，不随窗口宽度/浏览器缩放变化；手机仍按宽度取18
         if (chars.length < maxT && originalWordList.length > 0) {
             let pool = originalWordList.map(w => w.kanji + w.kana).join('').split('');
             while (chars.length < maxT && pool.length > 0) chars.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
