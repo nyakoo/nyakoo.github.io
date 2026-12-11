@@ -476,6 +476,12 @@
         .icon-speaker.playing { filter: grayscale(1) brightness(0.35); animation: speaker-flash 0.45s ease-in-out infinite alternate; }
         @keyframes speaker-flash { from { opacity: 1; } to { opacity: 0.35; } }
 
+        /* [声调横线 2026-12-11 用户要求] 读音假名头上画横线式声调：横线贴着高拍上方，
+           下降处竖线往下折；按备注数字计算，0=平板 1=头高 n=第n拍后下降 */
+        .info-kana .mora { position: relative; display: inline-block; }
+        .info-kana .mora.hi::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2.5px; background: var(--ingame-inner-grey); border-radius: 2px; }
+        .info-kana .mora.drop::after { content: ''; position: absolute; right: -1px; top: -2px; width: 2.5px; height: 0.62em; background: var(--ingame-inner-grey); border-radius: 2px; }
+
     </style>
 </head>
 <body>
@@ -769,6 +775,24 @@
         container.replaceWith(clone);
     });
 
+    // 按声调数字给假名画横线式标记（分拍：小假名并入前一拍，っ/ん/ー各算一拍）
+    function accentOverlineHTML(kana, accent) {
+        const text = String(kana || '');
+        const n = parseInt(accent, 10);
+        if (!/^[\u3040-\u30ffー]+$/.test(text) || isNaN(n)) return text;
+        const moras = [];
+        for (const ch of text) {
+            if (/[ゃゅょぁぃぅぇぉャュョァィゥェォ]/.test(ch) && moras.length) moras[moras.length - 1] += ch;
+            else moras.push(ch);
+        }
+        return moras.map((m, i) => {
+            const pos = i + 1;
+            const hi = n === 0 ? pos > 1 : (n === 1 ? pos === 1 : (pos > 1 && pos <= n));
+            const drop = hi && n !== 0 && pos === n;
+            return `<span class="mora${hi ? ' hi' : ''}${drop ? ' drop' : ''}">${m}</span>`;
+        }).join('');
+    }
+
     // 朗读读音（喇叭按钮）：播放中图标变深灰闪动，结束/出错恢复
     function speakKana(data, btn) {
         if (!('speechSynthesis' in window) || !data) return;
@@ -793,7 +817,7 @@
         const template = document.getElementById('tpl-word-card');
         const clone = template.content.cloneNode(true);
         clone.querySelector('h2').innerText = data.kanji;
-        clone.querySelector('.info-kana span').innerText = data.kana;
+        clone.querySelector('.info-kana span').innerHTML = accentOverlineHTML(data.kana, data.accent);
         clone.querySelector('.info-accent span').innerText = data.accent;
         clone.querySelector('.info-definition span').innerText = data.definition;
         const speakerBtn = clone.querySelector('.icon-speaker');
