@@ -459,6 +459,8 @@
         .char-tile { width: auto; height: auto; aspect-ratio: 1; padding: 0; display: flex; align-items: center; justify-content: center; }
         @media (hover: hover) and (pointer: fine) { .scramble-container { grid-template-columns: repeat(8, 1fr) !important; } }
         .options-grid { gap: calc(var(--gap) / 2); padding-right: 0; }
+        /* [接续选项固定三行 2026-12-11 用户要求] 不论选项几行，选项区纵向空间固定为三行最大高度，少行时下方留空 */
+        .setsuzoku-content-wrap .options-grid { flex: none; height: calc(3 * clamp(36px, calc(var(--u) * 6.2), 47px) + var(--gap)); margin-bottom: auto; }
         .shiyi-options-vertical { gap: calc(var(--gap) / 2); }
         .action-row-btns { gap: calc(var(--gap) / 2); }
         #sentence-area .btn-back-menu { margin-top: calc(var(--gap) / 2 + 4px); }
@@ -908,6 +910,12 @@
             /* 连续助词（如 など＋を）合并到前一段，避免单独读一个助词 */
             segments = segments.reduce((acc, seg) => {
                 if (acc.length && PARTICLES.has(seg)) acc[acc.length - 1] += seg;
+                else acc.push(seg);
+                return acc;
+            }, []);
+            /* 促音不拆：以 っ/ッ 结尾的片段与下一段合并（如 座っ＋た、行っ＋て） */
+            segments = segments.reduce((acc, seg) => {
+                if (acc.length && /[っッ]$/.test(acc[acc.length - 1].replace(/[、。！？；：…]$/, ''))) acc[acc.length - 1] += seg;
                 else acc.push(seg);
                 return acc;
             }, []);
