@@ -250,7 +250,7 @@
             justify-content: center; 
             margin: 6px 0 0 0; 
         }
-        .char-tile { background: var(--pure-white); border: 2px solid var(--border-purple); color: var(--border-purple); border-radius: 12px; width: 42px; height: 42px; line-height: 38px; font-size: 1.2em; font-weight: 575; cursor: pointer; user-select: none; text-align: center; transition: all 0.15s; }
+        .char-tile { background: var(--pure-white); border: 2px solid var(--border-purple); color: var(--border-purple); border-radius: 12px; width: 42px; height: 42px; line-height: 38px; font-size: 1.2em; font-weight: 575; cursor: pointer; user-select: none; text-align: center; }
         .char-tile:active { border-width: 1px; transform: scale(1.05); background: var(--main-purple); }
         .char-tile.used { opacity: 0.4; background: var(--ingame-bg-grey); pointer-events: none; }
         .char-tile.correct-hidden { visibility: hidden; pointer-events: none; }
@@ -482,6 +482,62 @@
         .info-kana .mora.hi::before { content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2.5px; background: var(--ingame-inner-grey); border-radius: 2px; }
         .info-kana .mora.drop::after { content: ''; position: absolute; right: -1px; top: -2px; width: 2.5px; height: 0.62em; background: var(--ingame-inner-grey); border-radius: 2px; }
 
+        /* [手机输入状态 2026-12-11 用户要求] 手机端输入时（键盘弹起）隐藏灰色按钮；PC 不变。
+           假名挑战未输入状态保持原样不改 */
+        @media (hover: none) and (pointer: coarse) {
+            body.kb-open .action-btn-gray, body.kb-open .study-turn-btn { display: none !important; }
+            /* 键盘弹起时不缩放：尺寸保持原样，只去掉填充空隔、隐藏灰色按钮腾位置，无滚动条完整显示 */
+            body.kb-open .inner-wrap { overflow: hidden !important; }
+            body.kb-open #study-area .spelling-box { margin-top: 0 !important; }
+            body.kb-open #match-area .match-grid { margin-top: 0 !important; }
+            body.kb-open #hard-scramble-container { margin-top: 0 !important; }
+            body.kb-open .feedback-text { display: none !important; }
+            body.kb-open .spelling-box { padding-bottom: calc(var(--gap) / 2) !important; }
+            body.kb-open:has(#study-area:not(.hidden), #answer-hint-card:not(.hidden)) #word-game-container { height: auto !important; max-height: 100%; }
+            body.kb-open #study-area, body.kb-open:has(#answer-hint-card:not(.hidden)) #challenge-area { flex: none !important; height: auto !important; }
+            body.kb-open:has(#study-area:not(.hidden), #answer-hint-card:not(.hidden)) .inner-wrap { height: auto !important; }
+            body.kb-open input { caret-color: transparent; }
+            body.kb-open .action-container-gap, body.kb-open .action-challenge-container { display: none !important; }
+            body.kb-open:has(#study-area:not(.hidden), #answer-hint-card:not(.hidden)) { align-items: flex-start !important; }
+            body.kb-open:has(#study-area:not(.hidden), #answer-hint-card:not(.hidden)) #word-game-container { padding-bottom: 0 !important; }
+            body.kb-open:has(#study-area:not(.hidden), #answer-hint-card:not(.hidden)) .inner-wrap { padding-bottom: var(--gap) !important; }
+        }
+
+        /* [方块底部半距 2026-12-11 用户标注] 书写测试方块到拼写框底 = 1/2 gap；反馈为空时不占高 */
+        #challenge-area .spelling-box:has(#scramble-test-zone:not(.hidden)) { padding-bottom: calc(var(--gap) / 2); }
+        #challenge-feedback:empty { display: none; }
+
+        /* [学习输入间距 2026-12-11 用户标注] 仅学习模式输入状态：红=1/2gap（面板顶→进度、进度→卡片、
+           拼写框顶→爱心提示、拼写框底→面板底），蓝=gap（输入框→拼写框底）；其他页面不改 */
+        @media (hover: none) and (pointer: coarse) {
+            body.kb-open:has(#study-area:not(.hidden), #answer-hint-card:not(.hidden)) #word-game-container { padding-top: 0 !important; }
+            body.kb-open:has(#study-area:not(.hidden), #answer-hint-card:not(.hidden)) .inner-wrap { padding-top: calc(var(--gap) / 2) !important; padding-bottom: calc(var(--gap) / 2) !important; }
+            body.kb-open #study-area .progress-text { margin-bottom: calc(var(--gap) / -2) !important; }
+            body.kb-open #study-area .spelling-box { padding-top: calc(var(--gap) / 2) !important; padding-bottom: var(--gap) !important; }
+        }
+
+        /* [假名挑战提示后输入 2026-12-11 用户要求] 点击提示后输入界面与学习模式输入界面一样；其他不改 */
+        @media (hover: none) and (pointer: coarse) {
+            body.kb-open:has(#answer-hint-card:not(.hidden)) #challenge-area .progress-text { margin-bottom: calc(var(--gap) / -2) !important; }
+            body.kb-open:has(#answer-hint-card:not(.hidden)) #display-word { display: none !important; }
+            body.kb-open:has(#answer-hint-card:not(.hidden)) #challenge-area .spelling-box { padding-top: calc(var(--gap) / 2) !important; padding-bottom: var(--gap) !important; flex: none !important; }
+        }
+
+        /* [书写测试显示框 2026-12-11] 改为纯 div 显示，彻底不调键盘（原只读 input 跳题时键盘闪烁） */
+        .scramble-display { width: 100%; padding: clamp(8px, calc(var(--u) * 1.6), 12px); font-size: clamp(1em, calc(var(--u) * 2.4), 1.2em); font-weight: 575; border: 2px solid var(--border-purple); border-radius: 12px; text-align: center; background: var(--pure-white); color: var(--border-purple); box-sizing: border-box; height: calc(clamp(1em, calc(var(--u) * 2.4), 1.2em) * 1.2 + clamp(8px, calc(var(--u) * 1.6), 12px) * 2 + 4px); line-height: 1.2; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; }
+        .scramble-display:empty::before { content: "..."; color: #b9a8c9; }
+
+        /* [特殊文本提示 2026-12-11 用户要求] 问号图标纯代码绘制（同喇叭/爱心），点击浮动提示卡，主题配色一致 */
+        .setup-hint-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .icon-help { width: 24px; height: 24px; border: none; padding: 0; cursor: pointer; flex-shrink: 0; background-color: transparent;
+            background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%237d6b91'/><text x='50' y='72' font-size='62' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>?</text></svg>");
+            background-size: contain; background-repeat: no-repeat; }
+        .help-overlay { position: fixed; inset: 0; background: rgba(93,77,112,0.35); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px; box-sizing: border-box; }
+        .help-overlay.hidden { display: none; }
+        .help-card { background: #ecd5fa; border: 2px solid var(--border-purple); border-radius: 20px; padding: calc(var(--gap) * 1.6) calc(var(--gap)); transform: translateY(-10px); max-width: 352px; width: 100%; box-sizing: border-box; color: var(--text-darkpurple); }
+        .help-card ul { list-style: none; margin: 0 0 var(--gap); padding: 0; display: flex; flex-direction: column; gap: calc(var(--gap) / 2); font-size: 15px; font-weight: 575; }
+        .help-card .btn-base { width: 263px; max-width: 100%; margin: 0 auto; display: flex; align-items: center; justify-content: center; padding: clamp(8px, calc(var(--u) * 1.6), 12px) 16px; font-size: clamp(14px, calc(var(--u) * 2.1), 16px); box-sizing: border-box; } /* 与黄色汇入按钮同尺寸 */
+
     </style>
 </head>
 <body>
@@ -539,7 +595,7 @@
             <h3>N2日语单词助手</h3>
             <div class="setup-box">
                 <!-- 动态解析提示头 -->
-                <div data-hint="输入数字(01～)提取 WordTxt/[].txt"></div>
+                <div class="setup-hint-row"><div data-hint="输入数字(01～)提取 WordTxt/[].txt"></div><button class="icon-help" id="specialHelpBtn" aria-label="特殊文本说明"></button></div>
                 <!-- 文件编号输入框 -->
                 <div class="num-input-box"><input type="text" id="numFileInput" readonly placeholder="..."></div>
                 
@@ -609,7 +665,7 @@
                 <!-- 1. 书写测试模式：点击九宫格假名拼字测试区 -->
                 <div id="scramble-test-zone" style="gap: 8px; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
                     <div data-hint="依顺序点击下方方块"></div>
-                    <input type="text" id="scrambleAnswerInput" placeholder="..." readonly autocomplete="off">
+                    <div id="scrambleAnswerInput" class="scramble-display"></div>
                     <div id="hard-scramble-container" class="scramble-container"></div>
                 </div>
                 <!-- 2. 假名挑战模式：直接键盘输入假名测试区 -->
@@ -984,7 +1040,7 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
     function initHardScrambleZone(answer) {
         const grid = document.getElementById('hard-scramble-container');
         const input = document.getElementById('scrambleAnswerInput');
-        grid.innerHTML = ''; input.value = '';
+        grid.innerHTML = ''; input.textContent = '';
         
         let chars = answer.split('');
         const maxT = (window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth >= 550) ? 24 : 18; // [锁死补丁] PC(有鼠标)恒定24个方块，不随窗口宽度/浏览器缩放变化；手机仍按宽度取18
@@ -998,22 +1054,21 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
             const tile = document.createElement('div');
             tile.className = 'char-tile'; tile.innerText = char;
             tile.onclick = () => {
-                let len = input.value.length;
+                let len = input.textContent.length;
                 if (answer[len] === char) {
-                    input.value += char; tile.classList.add('correct-hidden');
-                    if (input.value.trim() === answer.trim()) {
-                        setFeedback('challenge-feedback', "正确！", "var(--border-purple)");
+                    input.textContent += char; tile.classList.add('correct-hidden');
+                    if (input.textContent.trim() === answer.trim()) {
                         currentIndex++; setTimeout(renderChallenge, 220);
                     }
                 } else {
-                    input.value += char; tile.classList.add('used');
+                    input.textContent += char; tile.classList.add('used');
                     setFeedback('challenge-feedback', "回答错误", "var(--warn-color)");
                 }
             };
             grid.appendChild(tile);
         });
         input.onclick = () => {
-            input.value = ""; setFeedback('challenge-feedback', "");
+            input.textContent = ""; setFeedback('challenge-feedback', "");
             grid.querySelectorAll('.char-tile').forEach(t => t.classList.remove('used', 'correct-hidden'));
         };
     }
@@ -1031,7 +1086,7 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
         toggleHidden('scramble-test-zone', !isHard);
         toggleHidden('typing-test-zone', isHard);
         
-        if (isHard) initHardScrambleZone(cur.kanji);
+        if (isHard) { if (document.activeElement) document.activeElement.blur(); initHardScrambleZone(cur.kanji); }
         else document.getElementById('challengeAnswerInput').value = "";
 
         document.getElementById('challenge-progress').innerText = currentIndex + 1;
@@ -1144,7 +1199,7 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
 
         const isGame = ['study-area', 'challenge-area', 'match-area'].includes(viewId);
         document.body.classList[isGame || viewId === 'result-area' ? 'add' : 'remove']('in-game-mode');
-        if (!isGame) document.body.classList.remove('game-over');
+        if (isGame) document.body.classList.remove('game-over'); /* 结算页再来一遍/巩固难词回到游戏时恢复灰色主题 */
         
         document.querySelector('.inner-wrap').scrollTop = 0;
     }
@@ -1153,10 +1208,35 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
 <script>
     /* [iOS Chrome 高度修正] 用 visualViewport 实测可见高度写入 --app-h，工具栏展开/收起时同步更新 */
     (function(){ function setH(){ var h = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-      document.documentElement.style.setProperty('--app-h', h + 'px'); document.documentElement.style.setProperty('--u', (h/100) + 'px'); }
+      document.documentElement.style.setProperty('--app-h', h + 'px');
+      if (!document.body.classList.contains('kb-open')) document.documentElement.style.setProperty('--u', (h/100) + 'px');
+      if (document.body.classList.contains('kb-open')) window.scrollTo(0, 0); }
       setH(); window.addEventListener('resize', setH); window.addEventListener('orientationchange', setH);
       if (window.visualViewport) window.visualViewport.addEventListener('resize', setH); })();
+    /* [手机输入状态 2026-12-11] 输入框聚焦（键盘弹起）时给 body 加 kb-open，手机端 CSS 据此隐藏灰色按钮 */
+    document.addEventListener('focusin', function(e){ if (e.target && e.target.tagName === 'INPUT' && !e.target.readOnly) { document.body.classList.add('kb-open'); setTimeout(function(){ window.scrollTo(0,0); }, 50); } });
+    if (window.visualViewport) window.visualViewport.addEventListener('scroll', function(){ if (document.body.classList.contains('kb-open')) window.scrollTo(0,0); });
+    document.addEventListener('focusout', function(e){ if (e.target && e.target.tagName === 'INPUT' && !e.target.readOnly) document.body.classList.remove('kb-open'); });
     </script>
+
+<div class="help-overlay hidden" id="specialHelpOverlay">
+    <div class="help-card">
+        <ul>
+            <li>08.txt　动词活用变形表</li>
+            <li>09.txt　形容词活用加五段动词</li>
+            <li>19.txt　拟声拟态词例句</li>
+            <li>39.txt　动词敬语对照表</li>
+            <li>40.txt　正式说法对照表</li>
+            <li>41.txt　おご前缀尊敬语</li>
+        </ul>
+        <button class="btn-base" id="specialHelpOk">好的</button>
+    </div>
+</div>
+<script>
+    document.getElementById('specialHelpBtn').addEventListener('click', function(){ document.getElementById('specialHelpOverlay').classList.remove('hidden'); });
+    document.getElementById('specialHelpOk').addEventListener('click', function(){ document.getElementById('specialHelpOverlay').classList.add('hidden'); });
+    document.getElementById('specialHelpOverlay').addEventListener('click', function(e){ if (e.target === this) this.classList.add('hidden'); });
+</script>
 </body>
 </html>
 
