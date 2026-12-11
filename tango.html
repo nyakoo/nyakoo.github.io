@@ -502,6 +502,14 @@
         /* [方块底部半距 2026-12-11 用户标注] 书写测试方块到拼写框底 = 1/2 gap；反馈为空时不占高 */
         #challenge-area .spelling-box:has(#scramble-test-zone:not(.hidden)) { padding-bottom: calc(var(--gap) / 2); }
         #challenge-feedback:empty { display: none; }
+        /* [假名挑战拼写框底 2026-12-11] 手机端反馈为空时框底补 gap；PC端预留三文治距离（红1/2gap+提示字+蓝gap），框高不变。只改PC假名挑战，其他页面不动 */
+        @media (hover: none) and (pointer: coarse) {
+            #challenge-area .spelling-box:has(#challenge-feedback:empty):not(:has(#scramble-test-zone:not(.hidden))) { padding-bottom: var(--gap); }
+        }
+        @media (hover: hover) and (pointer: fine) {
+            #challenge-area .spelling-box:not(:has(#scramble-test-zone:not(.hidden))) { padding-bottom: var(--gap); }
+            #challenge-area:not(:has(#scramble-test-zone:not(.hidden))) #challenge-feedback:empty { display: block; }
+        }
 
         /* [学习输入间距 2026-12-11 用户标注] 仅学习模式输入状态：红=1/2gap（面板顶→进度、进度→卡片、
            拼写框顶→爱心提示、拼写框底→面板底），蓝=gap（输入框→拼写框底）；其他页面不改 */
