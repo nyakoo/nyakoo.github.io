@@ -1239,19 +1239,22 @@ def = def.replace(/、{2,}/g, '、').replace(/^、|、$/g, '').trim();
     /* [手机输入状态 2026-12-11] 输入框聚焦（键盘弹起）时给 body 加 kb-open，手机端 CSS 据此隐藏灰色按钮 */
     document.addEventListener('focusin', function(e){ if (e.target && e.target.tagName === 'INPUT' && !e.target.readOnly) { document.body.classList.add('kb-open'); setTimeout(function(){ window.scrollTo(0,0); }, 50); } });
     if (window.visualViewport) window.visualViewport.addEventListener('scroll', function(){ if (document.body.classList.contains('kb-open')) window.scrollTo(0,0); });
-    document.addEventListener('focusout', function(e){ if (e.target && e.target.tagName === 'INPUT' && !e.target.readOnly) document.body.classList.remove('kb-open'); });
+    document.addEventListener('focusout', function(e){ if (e.target && e.target.tagName === 'INPUT' && !e.target.readOnly) document.body.classList.remove('kb-open'); document.body.style.transform=''; });
     /* iOS Chrome 点键盘「完成」关键盘时输入框可能仍保持焦点、focusout 不触发，
        kb-open 残留导致面板保持收缩。可见高度恢复到接近全高时主动退出输入状态 */
     (function(){ var maxH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
       function check(){ var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
         if (h > maxH) maxH = h;
         if (document.body.classList.contains('kb-open') && h >= maxH - 60) {
-          document.body.classList.remove('kb-open');
+          document.body.classList.remove('kb-open'); document.body.style.transform='';
           if (document.activeElement && document.activeElement.tagName === 'INPUT') document.activeElement.blur();
           document.documentElement.style.setProperty('--u', (h/100) + 'px');
           document.documentElement.style.setProperty('--app-h', h + 'px');
         } }
-      if (window.visualViewport) window.visualViewport.addEventListener('resize', check);
+      /* 键盘弹起时 iOS 把可视区往上平移（offsetTop>0），把页面反向平移回来，面板不被裁、无滚动条；键盘收起 offsetTop 归零自动复原 */
+      function pan(){ if (!window.visualViewport) return;
+        document.body.style.transform = document.body.classList.contains('kb-open') ? 'translateY(' + window.visualViewport.offsetTop + 'px)' : ''; }
+      if (window.visualViewport) { window.visualViewport.addEventListener('resize', check); window.visualViewport.addEventListener('resize', pan); window.visualViewport.addEventListener('scroll', pan); }
       window.addEventListener('resize', check); })();
     </script>
 
