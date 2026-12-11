@@ -472,6 +472,25 @@
             #mode-area { padding-left: 0; padding-right: 0; }
             .scramble-container { width: min(100%, 340px); margin-left: auto; margin-right: auto; }
         }
+        /* [句子朗读喇叭 2026-12-11 用户要求] 与 tango 相同：纯代码 SVG 喇叭，进度右侧，
+           点击 TTS 朗读日语完整原句，不点不读；播放中深灰闪动 */
+        .icon-speaker { display: inline-block; vertical-align: -6px; margin-left: 8px; width: 24px; height: 24px;
+            border: none; padding: 0; cursor: pointer; background-color: transparent;
+            background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 38h15l23-21v66L29 62H14z' fill='%237d6b91'/><path d='M63 33a24 24 0 0 1 0 34' fill='none' stroke='%237d6b91' stroke-width='8' stroke-linecap='round'/><path d='M76 20a42 42 0 0 1 0 60' fill='none' stroke='%237d6b91' stroke-width='8' stroke-linecap='round'/></svg>");
+            background-size: contain; background-repeat: no-repeat; background-position: center; }
+        .icon-speaker.playing { filter: grayscale(1) brightness(0.35); animation: speaker-flash 0.45s ease-in-out infinite alternate; }
+        @keyframes speaker-flash { from { opacity: 1; } to { opacity: 0.35; } }
+
+        /* [句子卡片滚动看翻译 2026-12-11 用户要求] 不动时只显示句子原文/挖空句子，
+           中文翻译在卡片下方，手指在卡片内向下滚动才看见 */
+        #sentence-card-content { padding-top: 0; padding-bottom: 0; height: clamp(84px, calc(var(--u) * 21), 145px) !important;
+            min-height: clamp(84px, calc(var(--u) * 21), 145px) !important;
+            display: flex; flex-direction: column; justify-content: flex-start; }
+        #sentence-card-content .jp-title-text { min-height: clamp(84px, calc(var(--u) * 21), 145px); box-sizing: border-box;
+            padding: 0; margin: 0; flex: none;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        #sentence-card-content .translation-display { padding-bottom: clamp(10px, calc(var(--u) * 2), 15px); }
+
     </style>
 </head>
 <body>
@@ -534,7 +553,7 @@
         </div>
 
         <div id="sentence-area" class="hidden">
-            <div class="purple-progress-hint"><span id="sentence-mode-title">句子学习</span>: <span id="sentence-progress">0</span> / <span id="sentence-total">0</span></div>
+            <div class="purple-progress-hint"><span id="sentence-mode-title">句子学习</span>: <span id="sentence-progress">0</span> / <span id="sentence-total">0</span><button type="button" class="icon-speaker" id="sentenceSpeakerBtn" aria-label="朗读原句" title="朗读原句"></button></div>
             <div class="card" id="sentence-card-content"></div>
             
             <div class="spelling-box">
@@ -859,6 +878,62 @@
         });
     };
     
+
+    /* [句子朗读 2026-12-11] 点击喇叭才读完整原句；含 iOS Chrome 语音列表异步加载处理（同 tango） */
+    function speakSentence(btn) {
+        const g = sentenceGrammarList[currentIndex];
+        if (!('speechSynthesis' in window) || !g || !g.fullSentence) return;
+        window.speechSynthesis.cancel();
+        /* 朗读停顿：按单词分词识别助词，助词后小停顿 0.1s，标点后大停顿 0.4s。
+           用 Intl.Segmenter 日语分词，助词作为独立词识别（不是假名关键字匹配） */
+        const PARTICLES = new Set(['は','が','を','に','へ','と','も','の','で','や','から','まで','より','って','けど','けれど','し','たり','ながら','つつ','ば','たら','なら','ので','のに','ため','よう','こと','もの','はず','わけ','だけ','しか','ほど','くらい','ぐらい','など','なんか','こそ','さえ','でも','ても','により','によって','について','として','に対して','にとって','において','に関して','に沿って','に基づいて','一方で','ながらも']);
+        let segments;
+        if (window.Intl && Intl.Segmenter) {
+            /* TTS 读音修正：个别活用形合成器词典猜错，只对确认过的短语换假名（画面不变） */
+        const speakText = g.fullSentence.replace(/買おうか/g, 'かおうか');
+        const words = [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(speakText)].map(x => x.segment);
+            segments = []; let buf = '';
+            for (const w of words) {
+                buf += w;
+                if (/^[、。！？；：…]$/.test(w) || PARTICLES.has(w)) { segments.push(buf); buf = ''; }
+            }
+            if (buf) segments.push(buf);
+            /* 连续助词（如 など＋を）合并到前一段，避免单独读一个助词 */
+            segments = segments.reduce((acc, seg) => {
+                if (acc.length && PARTICLES.has(seg)) acc[acc.length - 1] += seg;
+                else acc.push(seg);
+                return acc;
+            }, []);
+        } else {
+            segments = speakText.match(/[^、。！？；：…]+[、。！？；：…]?/g) || [g.fullSentence];
+        }
+        let segIdx = 0;
+        const utter = new SpeechSynthesisUtterance(segments[0]);
+        utter.lang = 'ja-JP'; utter.rate = 0.9;
+        const jaVoice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+        if (jaVoice) utter.voice = jaVoice;
+        utter.onstart = () => btn.classList.add('playing');
+        utter.onend = () => { segIdx++;
+            if (segIdx < segments.length) { utter.text = segments[segIdx];
+                setTimeout(() => window.speechSynthesis.speak(utter), /[、。！？；：…]$/.test(segments[segIdx - 1]) ? 400 : 100); }
+            else btn.classList.remove('playing'); };
+        utter.onerror = () => btn.classList.remove('playing');
+        btn.classList.add('playing');
+        window.speechSynthesis.resume();
+        if (!window.speechSynthesis.getVoices().length) {
+            let done = false;
+            const retry = () => { if (done) return; done = true;
+                const v = window.speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('ja'));
+                if (v) utter.voice = v;
+                window.speechSynthesis.resume(); window.speechSynthesis.speak(utter); };
+            window.speechSynthesis.addEventListener('voiceschanged', retry, { once: true });
+            setTimeout(retry, 600);
+        } else {
+            window.speechSynthesis.speak(utter);
+        }
+    }
+    document.getElementById('sentenceSpeakerBtn').addEventListener('click', function(){ speakSentence(this); });
+
     function renderSentenceCard() {
         const g = sentenceGrammarList[currentIndex];
         const input = document.getElementById('sentenceAnswerInput');
@@ -872,10 +947,19 @@
         }
         
         let displaySentence = g.fullSentence.replace(g.answer, `⚪️⚪️⚪️`);
-        let cardHtml = `<div class="jp-title-text">${displaySentence}</div>`;
+        let cardHtml = `<div class="jp-title-text"><span>${displaySentence}</span></div>`;
         cardHtml += `<div class="translation-display" style="margin-top: 8px; margin-bottom: 0;">${g.translation}</div>`;
         
         document.getElementById('sentence-card-content').innerHTML = cardHtml;
+        const _card = document.getElementById('sentence-card-content');
+        _card.scrollTop = 0; /* 每题回到顶部，只显示句子 */
+        /* 长句自动缩小字号直至完整放进卡片，保证上下边距相等（部件大小位置不变） */
+        const _jp = _card.querySelector('.jp-title-text'), _span = _jp.querySelector('span');
+        _jp.style.fontSize = '';
+        let _fs = parseFloat(getComputedStyle(_jp).fontSize);
+        while (_span.getBoundingClientRect().height > _card.clientHeight - 20 && _fs > 11) {
+            _fs -= 1; _jp.style.fontSize = _fs + 'px';
+        }
         initSentenceScrambleZone(g.answer);
     }
     
@@ -943,7 +1027,12 @@
         const baseList = BASE_STRUCTURE[catName] || ["普通"];
         const customList = Array.from(globalCustomPool[catName] || []);
         let mixedPool = Array.from(new Set([...baseList, ...customList, ...activeAnswers]));
-        
+        /* [接续选项上限 2026-12-11 用户要求] 最多 9 项：正确答案全保留，干扰项随机抽取补足 */
+        if (mixedPool.length > 9) {
+            const distractors = mixedPool.filter(o => !activeAnswers.includes(o));
+            shuffleArray(distractors);
+            mixedPool = [...activeAnswers, ...distractors.slice(0, Math.max(0, 9 - activeAnswers.length))];
+        }
         shuffleArray(mixedPool);
 
         mixedPool.forEach(optName => {
