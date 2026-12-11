@@ -892,7 +892,8 @@
         const speakerBtn = clone.querySelector('.icon-speaker');
         if (speakerBtn) {
             // 喇叭贴着备注数字放；没有数字（空或 -）时挪到冒号后面
-            if (!/^\d/.test(String(data.accent || '').trim())) {
+            /* 备注为空或「-」时喇叭在冒号后；备注是长文本（如19拟声拟态词例句）时喇叭在文本末尾 */
+            if (!String(data.accent || '').trim() || String(data.accent).trim() === '-') {
                 const accentSpan = clone.querySelector('.info-accent span');
                 accentSpan.parentNode.insertBefore(speakerBtn, accentSpan);
                 speakerBtn.style.marginLeft = '2px'; speakerBtn.style.marginRight = '4px';
