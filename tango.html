@@ -595,7 +595,7 @@
             <h3>N2日语单词助手</h3>
             <div class="setup-box">
                 <!-- 动态解析提示头 -->
-                <div class="setup-hint-row"><div data-hint="输入数字(01～)提取 WordTxt/[].txt"></div><button class="icon-help" id="specialHelpBtn" aria-label="特殊文本说明"></button></div>
+                <div class="setup-hint-row"><div data-hint="输入数字(01~41)提取 WordTxt/[].txt"></div><button class="icon-help" id="specialHelpBtn" aria-label="特殊文本说明"></button></div>
                 <!-- 文件编号输入框 -->
                 <div class="num-input-box"><input type="text" id="numFileInput" readonly placeholder="..."></div>
                 
@@ -968,9 +968,10 @@
         if(!num) return alert("请先输入文件编号！");
         try {
             const res = await fetch(`./WordTxt/${num}.txt`);
-            if(!res.ok) throw new Error("云端文件不存在");
+            if(res.status === 404) return alert(`编号 ${num} 不存在。单词文本编号范围是 01~41，请重新输入。`);
+            if(!res.ok) return alert(`网络加载失败（HTTP ${res.status}），请检查网络后重试。`);
             parseTxtData(await res.text());
-        } catch(err) { alert(`加载失败：${err.message}`); }
+        } catch(err) { alert("网络加载失败，请检查网络连接后重试。"); }
     });
 
     // 监听本地文件选择并上传
@@ -983,7 +984,13 @@
 
     // 解析 txt 格式文本为 JSON 数组
     function parseTxtData(rawText) {
-        originalWordList = rawText.split(/\r?\n/).filter(l => l.includes(',')).map(line => {
+        /* 格式错误指出行号：非空行须含逗号且至少 3 个字段（单词,读音,声调…） */
+        const badLines = [];
+        rawText.split(/\r?\n/).forEach((l, i) => {
+            if (l.trim() && (!l.includes(',') || l.split(',').length < 3)) badLines.push(i + 1);
+        });
+        if (badLines.length) alert(`以下行格式错误（须为「单词,读音,声调,释义」逗号分隔），已跳过：\n第 ${badLines.slice(0, 10).join('、')} 行${badLines.length > 10 ? ` 等共 ${badLines.length} 行` : ''}`);
+        originalWordList = rawText.split(/\r?\n/).filter(l => l.includes(',') && l.split(',').length >= 3).map(line => {
             const p = line.split(',').map(s => s.trim());
         
 // 1. 保留所有非半角英文字母和半角符号的字符（这样会自动过滤掉半角的字母和标点，同时完美保留汉字、假名、全角字母及全角符号）
