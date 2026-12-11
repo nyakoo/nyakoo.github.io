@@ -451,6 +451,17 @@
         #mode-area h3 { line-height: 1; margin-bottom: 0; }
         #mode-area .unified-btn-container { margin-top: 0; gap: calc(var(--gap) / 2 + 4px); }
         #mode-area .major-hub-btn { width: 100%; max-width: none; }
+        /* [PC结算页蓝红标 2026-12-11 用户标注] 仅PC端结算页：蓝=gap（顶/标题/两侧/底），红=1/2gap（按钮行距）；手机端和别的页面不动 */
+        @media (hover: hover) and (pointer: fine) {
+            #result-area { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-left: calc(var(--gap) - clamp(10px, 2vw, 15px)); padding-right: calc(var(--gap) - clamp(10px, 2vw, 15px)); padding-top: calc(var(--u) * 1.8 - 4px); padding-bottom: calc(var(--u) * 1.8); }
+            #result-area h2 { margin-bottom: 0; }
+            #result-area .unified-btn-container { margin-top: var(--gap); gap: calc(var(--gap) / 2 + 4px); width: 100%; }
+            #result-area .major-hub-btn { width: 100%; max-width: none; }
+        }
+        /* [PC文法菜单蓝标 2026-12-11 用户标注] 仅PC端此页：面板顶→标题、标题→首按钮、按钮两侧、末按钮→面板底（不含阴影）均为 gap；手机端和别的页面不动 */
+        @media (hover: hover) and (pointer: fine) {
+            #mode-area { gap: var(--gap); padding-top: calc(var(--u) * 1.8 - 4px); padding-bottom: calc(var(--u) * 1.8); }
+        }
         /* 训练通用 */
         .card, .card.study-mode-card { padding-left: calc(var(--gap) / 2); padding-right: calc(var(--gap) / 2); }
         #display-grammar, #shiyi-display-grammar { margin-bottom: calc(var(--gap) / 2 - 2px); }

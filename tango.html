@@ -455,6 +455,13 @@
         #mode-area { padding-left: calc(var(--gap) - clamp(10px, 2vw, 15px)); padding-right: calc(var(--gap) - clamp(10px, 2vw, 15px)); }
         #mode-area .major-hub-btn { width: 100%; max-width: none; }
         #mode-area .unified-btn-container { gap: calc(var(--gap) / 2 + 4px); }
+        /* [PC结算页蓝红标 2026-12-11 用户标注] 仅PC端结算页：蓝=gap（顶/标题/两侧/底），红=1/2gap（按钮行距）；手机端和别的页面不动 */
+        @media (hover: hover) and (pointer: fine) {
+            #result-area { width: 100%; padding-left: 0; padding-right: 0; padding-top: calc(var(--u) * 0.3); }
+            #result-area .unified-btn-container { margin-top: var(--gap) !important; gap: calc(var(--gap) / 2 + 4px); }
+            #result-area .major-hub-btn { width: 100%; max-width: none; }
+            #result-area .unified-btn-container > * { width: 100%; }
+        }
         .match-grid { gap: calc(var(--gap) / 2); } /* 学习模式提示→输入框经用户红标确认也是 1/2 gap，与其它拼字框一致，不再单独放大 */
         /* 矮窗口(≤560px高)：面板上下内边距同步收小，--strip 跟着一起变小，各间隔仍全部相等，避免矮屏下内容高出几像素要滚动 */
         @media (max-height: 560px) and (hover: hover) and (pointer: fine) {
