@@ -469,12 +469,6 @@
         }
         /* [喇叭读音 2026-12-11 用户要求] 与粉色爱心同法：纯代码 SVG 绘制喇叭，放在备注行末尾；
            点击朗读读音，播放中变深灰色闪动，播完恢复 */
-        .icon-speaker { display: inline-block; vertical-align: -5px; margin-left: 6px; width: 24px; height: 24px;
-            border: none; padding: 0; cursor: pointer; background-color: transparent;
-            background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M14 38h15l23-21v66L29 62H14z' fill='%237d6b91'/><path d='M63 33a24 24 0 0 1 0 34' fill='none' stroke='%237d6b91' stroke-width='8' stroke-linecap='round'/><path d='M76 20a42 42 0 0 1 0 60' fill='none' stroke='%237d6b91' stroke-width='8' stroke-linecap='round'/></svg>");
-            background-size: contain; background-repeat: no-repeat; background-position: center; }
-        .icon-speaker.playing { filter: grayscale(1) brightness(0.35); animation: speaker-flash 0.45s ease-in-out infinite alternate; }
-        @keyframes speaker-flash { from { opacity: 1; } to { opacity: 0.35; } }
 
         /* [声调横线 2026-12-11 用户要求] 读音假名头上画横线式声调：横线贴着高拍上方，
            下降处竖线往下折；按备注数字计算，0=平板 1=头高 n=第n拍后下降 */
@@ -562,7 +556,7 @@
         <h2></h2>
         <div class="card-info">
             <p class="info-kana" style="margin: 8px 0; border-bottom: 1px solid var(--main-purple); padding-bottom: 5px; font-size: 1.1em; color: var(--text-darkpurple);">读音：<span></span></p>
-            <p class="info-accent" style="margin: 8px 0; border-bottom: 1px solid var(--main-purple); padding-bottom: 5px; font-size: 1.1em; color: var(--text-darkpurple); position: relative;">备注：<span></span><button type="button" class="icon-speaker" aria-label="播放读音" title="播放读音"></button></p>
+            <p class="info-accent" style="margin: 8px 0; border-bottom: 1px solid var(--main-purple); padding-bottom: 5px; font-size: 1.1em; color: var(--text-darkpurple); position: relative;">备注：<span></span></p>
             <p class="info-definition" style="margin: 0; border-bottom: none; padding-bottom: 0; font-size: 1.1em; color: var(--text-darkpurple);">释义：<span></span></p>
         </div>
     </div>
@@ -851,38 +845,6 @@
         }).join('');
     }
 
-    // 朗读读音（喇叭按钮）：播放中图标变深灰闪动，结束/出错恢复
-    function speakKana(data, btn) {
-        if (!('speechSynthesis' in window) || !data) return;
-        window.speechSynthesis.cancel();
-        // 同假名异义/异声调：优先读汉字词形（去掉括号说明），让 TTS 词典按词选读音与声调；无汉字时读假名
-        const kanjiText = String(data.kanji || '').replace(/[（(].*?[）)]/g, '').trim();
-        const speakText = /[\u4e00-\u9fff]/.test(kanjiText) ? kanjiText
-            : String(data.kana || '').replace(/[^\u3040-\u30ff\u31f0-\u31ffー]/g, '');
-        if (!speakText) return;
-        const utter = new SpeechSynthesisUtterance(speakText);
-        utter.lang = 'ja-JP'; utter.rate = 0.9;
-        const jaVoice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
-        if (jaVoice) utter.voice = jaVoice;
-        utter.onstart = () => btn.classList.add('playing');
-        utter.onend = utter.onerror = () => btn.classList.remove('playing');
-        btn.classList.add('playing');
-        /* iOS Chrome: 语音列表异步加载，首次点击 getVoices() 常为空且合成器处于 paused，
-           直接 speak 会被吞掉（Safari/Edge 无此问题）。先 resume，列表为空时等 voiceschanged 再读 */
-        window.speechSynthesis.resume();
-        if (!window.speechSynthesis.getVoices().length) {
-            let done = false;
-            const retry = () => { if (done) return; done = true;
-                const v = window.speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('ja'));
-                if (v) utter.voice = v;
-                window.speechSynthesis.resume(); window.speechSynthesis.speak(utter); };
-            window.speechSynthesis.addEventListener('voiceschanged', retry, { once: true });
-            setTimeout(retry, 600);
-        } else {
-            window.speechSynthesis.speak(utter);
-        }
-    }
-
     // 5. 渲染单词卡片模板函数 (应用于学习模式卡片及答案提示卡片)
     function renderWordCardTemplate(targetElement, data) {
         const template = document.getElementById('tpl-word-card');
@@ -891,17 +853,6 @@
         clone.querySelector('.info-kana span').innerHTML = accentOverlineHTML(data.kana, data.accent);
         clone.querySelector('.info-accent span').innerText = data.accent;
         clone.querySelector('.info-definition span').innerText = data.definition;
-        const speakerBtn = clone.querySelector('.icon-speaker');
-        if (speakerBtn) {
-            // 喇叭贴着备注数字放；没有数字（空或 -）时挪到冒号后面
-            /* 备注为空或「-」时喇叭在冒号后；备注是长文本（如19拟声拟态词例句）时喇叭在文本末尾 */
-            if (!String(data.accent || '').trim() || String(data.accent).trim() === '-') {
-                const accentSpan = clone.querySelector('.info-accent span');
-                accentSpan.parentNode.insertBefore(speakerBtn, accentSpan);
-                speakerBtn.style.marginLeft = '2px'; speakerBtn.style.marginRight = '4px';
-            }
-            speakerBtn.addEventListener('click', () => speakKana(data, speakerBtn));
-        }
         targetElement.innerHTML = '';
         targetElement.appendChild(clone);
     }
