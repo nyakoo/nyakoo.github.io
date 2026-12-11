@@ -485,6 +485,8 @@
         /* [手机输入状态 2026-12-11 用户要求] 手机端输入时（键盘弹起）隐藏灰色按钮；PC 不变。
            假名挑战未输入状态保持原样不改 */
         @media (hover: none) and (pointer: coarse) {
+            /* 锁死页面滚动：键盘弹起时 iOS 会把页面往上推导致面板顶部被裁，fixed 后页面纹丝不动，关键盘自动复原 */
+            body { position: fixed; inset: 0; width: 100%; }
             body.kb-open .action-btn-gray, body.kb-open .study-turn-btn { display: none !important; }
             /* 键盘弹起时不缩放：尺寸保持原样，只去掉填充空隔、隐藏灰色按钮腾位置，无滚动条完整显示 */
             body.kb-open .inner-wrap { overflow: hidden !important; }
