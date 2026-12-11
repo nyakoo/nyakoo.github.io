@@ -865,7 +865,20 @@
         utter.onstart = () => btn.classList.add('playing');
         utter.onend = utter.onerror = () => btn.classList.remove('playing');
         btn.classList.add('playing');
-        window.speechSynthesis.speak(utter);
+        /* iOS Chrome: 语音列表异步加载，首次点击 getVoices() 常为空且合成器处于 paused，
+           直接 speak 会被吞掉（Safari/Edge 无此问题）。先 resume，列表为空时等 voiceschanged 再读 */
+        window.speechSynthesis.resume();
+        if (!window.speechSynthesis.getVoices().length) {
+            let done = false;
+            const retry = () => { if (done) return; done = true;
+                const v = window.speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('ja'));
+                if (v) utter.voice = v;
+                window.speechSynthesis.resume(); window.speechSynthesis.speak(utter); };
+            window.speechSynthesis.addEventListener('voiceschanged', retry, { once: true });
+            setTimeout(retry, 600);
+        } else {
+            window.speechSynthesis.speak(utter);
+        }
     }
 
     // 5. 渲染单词卡片模板函数 (应用于学习模式卡片及答案提示卡片)
