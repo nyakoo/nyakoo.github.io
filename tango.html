@@ -324,6 +324,10 @@
         html, body { height: 100%; }
         body { height: 100vh; height: 100dvh; height: 100svh; height: var(--app-h, 100svh); /* iOS Chrome 的 svh 会把工具栏区域也算进去导致面板超高出滚动条，改用 JS 实测的 visualViewport 高度 */ min-height: 0; padding: var(--pad-v) 15px; padding-bottom: max(var(--pad-v), env(safe-area-inset-bottom, 0px)); overflow: hidden; } /* [手机可见高度 2026-12-10] 最后用 svh：按浏览器上下工具栏全展开时真正能看见的高度算面板，面板永远不会被工具栏挡住 */
         #word-game-container { height: 100%; max-height: 720px; min-height: 0; padding: clamp(8px, calc(var(--u) * 1.8), 16px); }
+        /* [平板竖屏 2026-12-14] 触摸+高屏（iPad等）：面板上限放宽到接近屏幕高，避免框内滚动框外空着；手机/PC不动 */
+        @media (hover: none) and (pointer: coarse) and (min-height: 900px) {
+            #word-game-container { max-height: min(calc(var(--app-h, 100svh) - 40px), 800px); }
+        }
         #word-game-container.setup-scaled { zoom: 1; }
         #word-game-container.setup-scaled .num-key { width: clamp(34px, calc(var(--u) * 7.6), 54px); height: clamp(34px, calc(var(--u) * 7.6), 54px); }
         .inner-wrap { min-height: 0; height: 100%; padding: clamp(12px, calc(var(--u) * 2.6), 25px) clamp(10px, 2vw, 15px); overflow-y: auto; }
